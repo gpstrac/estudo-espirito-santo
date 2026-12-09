@@ -1,8 +1,8 @@
 // Guarda o app no aparelho para abrir sem internet.
-const CACHE = "estudo-es-v2";
+const CACHE = "estudo-es-v3";
 const FILES = ["./", "index.html", "fonts.css", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
-  "fonts/Literata-7bd786.woff2", "fonts/PlusJakartaSans-fdb05b.woff2",
+  "fonts/Literata-7bd786.woff2", "fonts/PlusJakartaSans-fdb05b.woff2", "fonts/Oswald-latin.woff2",
   ];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });

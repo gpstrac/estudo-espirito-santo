@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f3fbf">
+<meta name="theme-color" content="#120f14">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -399,7 +399,7 @@ function renderMain(){const w=W[wi],l=LV[w.l];document.documentElement.style.set
  document.getElementById("verses").innerHTML=w.v.map((v,i)=>`<article class="v" style="--vc:${l[1]}"><div class="r"><span class="ic3 sm" style="--ic:${l[1]}">${UI("book")}</span>${esc(v[0])}${S.own[v[0]]?' <span class="note">· sua Bíblia</span>':""}</div><p>${esc(txt(wi,v[0]))}</p><div class="edit" id="ed${i}" hidden><textarea aria-label="Texto da sua Bíblia para ${esc(v[0])}">${esc(txt(wi,v[0]))}</textarea><div class="acts"><button class="btn pri" data-sv="${i}">Salvar</button><button class="btn" data-rs="${i}">Voltar ao texto de estudo</button></div></div><div class="acts"><button class="btn say" data-say="v${i}">${UI("mic")}Ouvir</button><a class="btn" href="${link(v[2])}" target="_blank" rel="noopener">${UI("ext")}Capítulo inteiro</a><button class="btn" data-ed="${i}">${UI("pen")}Usar minha Bíblia</button></div></article>`).join("");
  document.getElementById("voices").innerHTML=w.vo.map(o=>`<article class="vc" style="--tc:${TC(o[0]+" "+o[1])}"><span class="ic3" style="--ic:var(--tc)">${UI(/rejeitada/i.test(o[1])?"help":"chat")}</span><span class="who">${esc(o[1])}</span><h3>${esc(o[0])}</h3><p>${esc(o[2])}</p></article>`).join("");
  document.getElementById("idea").innerHTML=`<b>${esc(w.idea[0])}</b>${esc(w.idea[1])}`;
- renderMem();renderTop();renderCad()}
+ renderMem();renderTop();renderCad();renderHome()}
 const words=s=>s.split(/\s+/).filter(Boolean);
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean);
 function renderMem(){const t=memText(wi),ws=words(t),st=document.getElementById("stage"),ct=document.getElementById("ctl");
@@ -418,9 +418,154 @@ function check(){const a=norm(document.getElementById("ans").value),r=words(memT
  document.getElementById("stage").insertAdjacentHTML("beforeend",`<div style="margin-top:12px;font-size:18px">${out.join(" ")}</div>`)}
 function sayWhat(k){const w=W[wi];if(k==="mem")return w.mem.replace("Jo ","João ")+". "+memText(wi);if(k==="task"){const p=plan(wi)[di];return p[0]+". "+p[2].join(" ")}const v=w.v[+k.slice(1)];return v[0]+". "+txt(wi,v[0])}
 function go(){const m=location.hash.match(/^#semana-(\d+)$/);if(m){const n=+m[1]-1;if(n>=0&&n<12)wi=n}renderMain()}
-const TK="estudo-es-aba";let tab="hoje";try{tab=sessionStorage.getItem(TK)||"hoje"}catch(e){}
+/* ===== Início, Exegese, Plano, Devocional, Teologia, Atlas e História ===== */
+const EX=[
+[["Jo 14:16","allon paraklēton","Jesus diz \"outro\" Consolador usando allos, que é \"outro do mesmo tipo\" (e não heteros, \"outro diferente\"). O Espírito vem para ser para os discípulos o que Jesus era: alguém ao lado. Parakletos junta para (ao lado) e kaleō (chamar): o advogado chamado para defender."],
+ ["Jo 14:26","ekeinos hymas didaxei","\"Ele vos ensinará.\" Ensinar e fazer lembrar são ações de alguém, não de uma força. O contexto é o discurso de despedida no cenáculo (Jo 13–17), na noite antes da cruz: Jesus prepara os discípulos para continuar sem a presença física dele."],
+ ["Jo 16:13–14","hodēgēsei","\"Ele vos guiará.\" O verbo é de guia de viagem, quem conduz pelo caminho. E o v. 14 mostra o alvo: \"ele me glorificará\". Uma boa regra de leitura: a obra do Espírito sempre aponta para Jesus, não para si mesmo."]],
+[["At 5:3–4","pseusasthai… tō theō","No v. 3 Ananias mente \"ao Espírito Santo\"; no v. 4, \"a Deus\". Pedro troca um pelo outro sem explicar. No grego os dois versículos usam o mesmo verbo (pseudomai), o que torna o paralelo direto."],
+ ["1Co 2:10–11","ereuna","O Espírito \"sonda\" (ereuna, investigar a fundo) até as profundezas de Deus. Paulo compara: só o espírito do homem conhece o homem; só o Espírito de Deus conhece Deus. Quem conhece Deus por dentro tem de ser Deus: onisciência."],
+ ["Sl 139:7","rûḥeka // panêka","Na poesia hebraica a segunda linha repete a primeira com outras palavras (paralelismo). \"Teu Espírito\" corresponde a \"tua presença\" (literalmente \"tua face\"). Fugir do Espírito é fugir do próprio Deus: onipresença."],
+ ["Hb 9:14","pneumatos aiōniou","\"Espírito eterno.\" A eternidade é um atributo que só Deus tem. O versículo ainda mostra a Trindade agindo junta na cruz: Cristo se oferece a Deus pelo Espírito."]],
+[["Gn 1:2","merachefet","\"Pairava.\" O mesmo verbo aparece em Dt 32:11 para a águia que voa sobre o ninho cuidando dos filhotes. Desde o primeiro capítulo, o Espírito aparece como cuidado e vida sobre o caos."],
+ ["Jo 3:3–8","anōthen / pneuma","Anōthen quer dizer \"de novo\" e também \"do alto\". Nicodemos entende só o primeiro sentido (nascer outra vez da mãe). Depois, no v. 8, pneuma é ao mesmo tempo vento e Espírito: você não vê, mas vê o efeito."],
+ ["Rm 8:9","pneuma theou / pneuma Christou","No mesmo versículo, \"Espírito de Deus\" e \"Espírito de Cristo\" são o mesmo Espírito. E a frase final é forte: quem não tem o Espírito de Cristo não pertence a ele."]],
+[["Ef 1:13","sphragizō","Selar era marcar como propriedade e garantir que era autêntico: o selo do rei numa carta, a marca do dono numa carga. Quem crê foi marcado por Deus como dele."],
+ ["At 2:3","hōsei pyros","\"Línguas como de fogo.\" Lucas usa comparação (hōsei, \"como\"): não diz que era fogo comum. A cena lembra o Sinai (Êx 19:18), quando Deus desceu em fogo para fazer aliança com o povo."],
+ ["Jo 7:37–39","rios de água viva","Era o último dia da Festa dos Tabernáculos, quando os sacerdotes derramavam água tirada do tanque de Siloé. Jesus se levanta e oferece a água verdadeira. E o próprio João explica o símbolo no v. 39: \"isto ele disse a respeito do Espírito\"."]],
+[["Nm 11:25–29","Eldade e Medade","Setenta anciãos recebem do Espírito que estava em Moisés. Dois, que tinham ficado no acampamento, profetizam também. Josué quer proibir, e Moisés responde com o desejo que Joel vai transformar em promessa: que todo o povo recebesse o Espírito."],
+ ["1Sm 16:13–14","tsalaḥ","\"Veio com poder\" é literalmente \"avançou sobre\" Davi. No v. 14 o Espírito se retira de Saul. No Antigo Testamento o Espírito vinha sobre pessoas escolhidas para uma função (rei, profeta, juiz) e podia se retirar."],
+ ["Ez 36:26–27","beqirbekhem","\"Porei dentro de vós.\" A promessa não é só vir sobre, é morar dentro, trocando o coração de pedra por um de carne. É a mesma nova aliança de Jr 31:33: a lei escrita no coração."],
+ ["Jl 2:28–29","kol-basar","\"Toda carne\": jovens e velhos, filhos e filhas, até servos e servas. O que era de poucos passa a ser de todo o povo de Deus. Pedro cita este texto em At 2:17 para explicar o Pentecostes."]],
+[["At 1:8","dynamis / martyres","Dynamis é capacidade, força para agir. Martyres são testemunhas, gente que conta o que viu (a palavra depois virou \"mártir\"). O roteiro do versículo, Jerusalém, Judeia e Samaria, confins da terra, é o índice do livro de Atos."],
+ ["Lc 4:18","echrisen","Na sinagoga de Nazaré, Jesus lê Isaías 61:1–2 e diz: hoje se cumpriu. \"Ungiu\" vem de chriō, a mesma raiz de Christos, o Ungido. O próprio Jesus faz a missão no poder do Espírito."],
+ ["At 2:4","eplēsthēsan","\"Ficaram cheios\" (pimplēmi). Lucas usa o mesmo verbo de novo em At 4:8 e 4:31 para os mesmos discípulos: ser cheio do Espírito se repete diante de novas tarefas."],
+ ["At 8:14–17","Samaria","Os samaritanos creram, mas o Espírito veio só com a chegada de Pedro e João. Muitos leem isso como um sinal para unir os samaritanos à igreja de Jerusalém, depois de séculos de inimizade. É um texto narrativo, e por isso as tradições o leem de modos diferentes."]],
+[["Rm 8:15","Abba / huiothesia","Abba é a palavra em aramaico do filho falando com o pai, de forma íntima. Huiothesia é adoção, termo do direito romano: o adotado recebia nome, direitos e herança de filho legítimo. O Espírito nos faz clamar como filhos."],
+ ["Gl 5:16","peripateite","\"Andai\" está no presente contínuo: é hábito, um passo depois do outro, não uma experiência única. Carne (sarx) aqui não é o corpo, é a natureza inclinada ao pecado."],
+ ["Ef 5:18","plērousthe","\"Enchei-vos\" é ordem (imperativo), no presente (continuamente), na voz passiva (deixem-se encher) e no plural (todos juntos). O contraste com o vinho é sobre quem controla a pessoa."],
+ ["1Co 12:13","hen sōma","\"Um só Espírito… um só corpo.\" Judeus e gregos, escravos e livres: o Espírito é o que une pessoas tão diferentes numa igreja só."]],
+[["Jo 16:8","elenchō","Palavra de tribunal: expor a culpa, provar. O Espírito age como promotor diante do mundo (pecado, justiça e juízo) e como advogado (parakletos) dos discípulos."],
+ ["Jo 20:22","enephysēsen","\"Soprou.\" É o mesmo verbo da tradução grega de Gn 2:7, quando Deus soprou vida no homem. João mostra uma nova criação começando com o Cristo ressuscitado."],
+ ["1Jo 4:13","en toutō ginōskomen","\"Nisto sabemos.\" João liga a certeza de que estamos em Deus ao Espírito que ele nos deu. A segurança da salvação não vem de sentimento solto, mas da obra do Espírito em nós."]],
+[["Mt 28:19","eis to onoma","\"Em nome\", no singular, do Pai, do Filho e do Espírito Santo: um só nome, três Pessoas. Os Pais da Igreja usaram muito este texto para mostrar que o Espírito está no mesmo nível do Pai e do Filho."],
+ ["Jo 15:26","ekporeuetai","O Espírito \"procede\" do Pai e é \"enviado\" pelo Filho. Esse versículo está no centro do debate do filioque: o Ocidente diz que ele procede do Pai e do Filho; o Oriente, só do Pai (enviado pelo Filho)."],
+ ["2Co 13:13","koinōnia","\"Comunhão\" do Espírito também pode ser traduzido como participação. A bênção final de Paulo junta as três Pessoas numa frase só, mais de 300 anos antes do Credo de 381."]],
+[["1Co 2:14","psychikos / anakrinetai","O homem \"natural\" (psychikos) é quem vive só com recursos humanos. As coisas de Deus se \"discernem\" (anakrinō, examinar como um juiz) pelo Espírito. Por isso a fé não é só argumento."],
+ ["1Co 2:12","hina eidōmen","Recebemos o Espírito \"para que conheçamos\" o que Deus nos deu. Calvino parte daqui para o testemunho interno do Espírito: é ele quem convence o coração de que a Escritura é Palavra de Deus."],
+ ["Ef 4:30","lypeite","\"Não entristeçais.\" Só se entristece uma Pessoa. E o motivo vem logo: fomos selados para o dia da redenção. Os puritanos, como John Owen, insistiam muito nesse cuidado diário com o Espírito."]],
+[["1Co 12:7","pros to sympheron","Cada um recebe a manifestação do Espírito \"para o proveito comum\". O dom não é prêmio pessoal, é serviço à igreja. Vale para os dois lados do debate."],
+ ["1Co 13:10","to teleion","\"O que é perfeito.\" A maioria dos intérpretes, inclusive muitos cessacionistas, lê como a volta de Cristo. Alguns leem como o cânon completo do Novo Testamento. A decisão aqui muda bastante a conclusão."],
+ ["1Co 14:40","kata taxin","\"Com decência e ordem.\" Taxis era termo militar: cada um no seu lugar. Paulo não proíbe as línguas (v. 39); ele regula o culto para que todos sejam edificados."],
+ ["Ef 2:20","themelios","A igreja está edificada sobre o fundamento dos apóstolos e profetas. Cessacionistas argumentam que um fundamento se põe uma vez só; continuístas respondem que o texto fala desse papel fundante, não de todo dom de profecia."]],
+[["Gl 5:22","ho karpos","\"Fruto\" está no singular: um só fruto com nove aspectos, enquanto as \"obras\" da carne estão no plural. O fruto não se fabrica por partes; ele cresce junto, pela vida do Espírito."],
+ ["1Co 6:19","naos","Paulo usa naos, o santuário interior onde Deus habitava, não hieron (o templo inteiro com pátios). O crente é o lugar onde Deus mora. Por isso o corpo importa."],
+ ["Tt 3:5","palingenesia / anakainōsis","\"Regeneração\" é nascer de novo; \"renovação\" é ser feito novo. As duas palavras resumem a obra do Espírito do começo ao fim da salvação: ele dá a vida e continua renovando."]]];
+const DV=[
+["Alguém ao seu lado","Jesus não deixou os discípulos sozinhos. Ele prometeu outro Consolador, alguém como ele, que fica ao lado para sempre. Hoje, onde você estiver, você não está só: o Espírito ensina, lembra e guia.","Espírito Santo, obrigado por estar comigo. Ensina-me hoje e faz-me lembrar das palavras de Jesus. Amém."],
+["Ele é Deus","Ananias achou que estava enganando só pessoas, mas estava mentindo a Deus. O Espírito vê o que ninguém vê. Isso assusta quem quer esconder algo, mas consola quem quer ser verdadeiro: ele conhece e mesmo assim permanece.","Senhor, sonda o meu coração. Tira de mim toda mentira e dá-me um coração sincero diante de ti. Amém."],
+["Sopro de vida","O mesmo Espírito que pairava sobre o caos em Gênesis é o que faz alguém nascer de novo. Você não vê o vento, mas vê as folhas se mexendo. Onde há vida nova, o Espírito passou.","Sopra em mim, Espírito de Deus. Onde há caos, traz ordem; onde há morte, traz vida. Amém."],
+["Selado por Deus","Um selo dizia: isto tem dono e é verdadeiro. Se você creu em Cristo, Deus colocou a marca dele em você. Seu valor e sua segurança não dependem de como foi o seu dia.","Pai, obrigado porque sou teu e tu me selaste com o teu Espírito. Guarda-me até o fim. Amém."],
+["Um coração novo","No Antigo Testamento, o Espírito vinha sobre alguns, para uma tarefa. Deus prometeu algo maior: morar dentro de todo o seu povo e trocar o coração de pedra. O que era promessa para Ezequiel é presente para você.","Senhor, tira de mim o coração de pedra. Põe o teu Espírito dentro de mim e faz-me andar nos teus caminhos. Amém."],
+["Poder para contar","O poder do Espírito em Atos tem endereço: ser testemunha. Não é força para aparecer, é coragem para contar de Jesus a quem está perto: casa, trabalho, vizinhança.","Espírito Santo, enche-me de coragem. Mostra-me hoje uma pessoa com quem eu possa falar de Jesus. Amém."],
+["Filhos, não escravos","O Espírito não nos faz viver com medo, como escravos. Ele nos faz chamar Deus de Pai, com a intimidade de um filho. Andar no Espírito é dar um passo de cada vez nessa confiança.","Abba, Pai, obrigado por me adotar. Ensina-me a andar no teu Espírito hoje, um passo de cada vez. Amém."],
+["Ele convence","Ninguém se arrepende só por argumento. É o Espírito quem mostra o pecado, aponta a justiça de Cristo e lembra o juízo. Quando você orar por alguém, ore para que o Espírito faça o que só ele faz.","Espírito Santo, convence o coração de quem eu amo. E começa por mim: mostra o que preciso mudar. Amém."],
+["Pai, Filho e Espírito","Desde o batismo você foi colocado no nome do Pai, do Filho e do Espírito Santo. A igreja levou séculos para pôr isso em palavras, mas a adoração veio antes: o Espírito é adorado e glorificado com o Pai e o Filho.","Deus Pai, Filho e Espírito Santo, recebe a minha adoração hoje. Tu és um só Deus, digno de toda glória. Amém."],
+["Quem abre os olhos","Você pode ler a Bíblia e entender as palavras sem ser tocado por elas. É o Espírito quem faz o texto falar ao coração. Antes de abrir a Bíblia hoje, peça luz.","Espírito Santo, abre os meus olhos para ver as maravilhas da tua Palavra. Não quero só saber; quero obedecer. Amém."],
+["Dons para servir","Qualquer que seja a sua posição nos debates, Paulo deixa uma coisa clara: o dom é dado para o bem dos outros. A pergunta não é só \"que dom eu tenho?\", mas \"a quem eu posso servir com ele?\".","Senhor, usa o que me deste para edificar a tua igreja. Livra-me do orgulho e da comparação. Amém."],
+["O fruto cresce","Depois de 12 semanas, o melhor resultado não é saber mais, é parecer mais com Jesus: amor, alegria, paz, paciência… Fruto não aparece de um dia para o outro. Ele cresce quando a árvore permanece ligada à fonte.","Espírito Santo, produz em mim o teu fruto. Quero ser templo onde tu tens prazer em morar. Amém."]];
+const TEO=[
+["A Pessoa do Espírito","Ele ensina, guia, ouve, fala, se entristece e intercede. Não é uma energia de Deus, é alguém.","Jo 14:26 · Jo 16:13 · Ef 4:30 · Rm 8:26",0],
+["A divindade do Espírito","Tem atributos que só Deus tem (eterno, onipresente, onisciente) e é chamado Deus.","At 5:3–4 · 1Co 2:10–11 · Sl 139:7 · Hb 9:14",1],
+["O Espírito na Trindade","Um só Deus em três Pessoas. Procede do Pai (e do Filho, no Ocidente) e é adorado com o Pai e o Filho (Credo de 381).","Mt 28:19 · Jo 15:26 · 2Co 13:13",8],
+["Na criação e na revelação","Dá vida à criação e inspirou as Escrituras: os profetas falaram movidos pelo Espírito.","Gn 1:2 · Sl 104:30 · 2Tm 3:16 · 2Pe 1:21",2],
+["Na vida de Cristo","Concepção, batismo, ministério, cruz e ressurreição: Jesus viveu tudo no poder do Espírito.","Lc 1:35 · Mt 3:16 · Lc 4:18 · Rm 8:11",5],
+["Na salvação","Convence, regenera, habita, sela e dá a certeza de sermos filhos (a ordem da salvação).","Jo 3:5 · Jo 16:8 · Tt 3:5 · Ef 1:13–14 · Rm 8:16",11],
+["Na santificação","Luta contra a carne e produz o fruto: transforma o crente à imagem de Cristo.","Gl 5:16–23 · 2Co 3:18 · Rm 8:13",6],
+["Na igreja: dons e missão","Une a igreja num só corpo, distribui dons para o bem comum e dá poder para testemunhar.","At 1:8 · 1Co 12:4–13 · Ef 4:11–12",10]];
+const ATL=[
+["Jerusalém",31.78,35.23,"At 2 · Jo 14–16","Cenáculo, onde Jesus prometeu o Consolador, e Pentecostes, quando o Espírito desceu sobre os discípulos.",5],
+["Belém",31.70,35.20,"1Sm 16:13","Samuel unge Davi, e o Espírito vem com poder sobre ele.",4],
+["Rio Jordão",31.84,35.55,"Mt 3:16","No batismo de Jesus o Espírito desce como pomba.",3],
+["Nazaré",32.70,35.30,"Lc 4:16–21","Na sinagoga Jesus lê: \"o Espírito do Senhor está sobre mim\".",5],
+["Samaria",32.28,35.20,"At 8:14–17","Os samaritanos recebem o Espírito com a chegada de Pedro e João.",5],
+["Cesareia",32.50,34.89,"At 10:44–46","Na casa de Cornélio o Espírito cai sobre gentios pela primeira vez.",5],
+["Antioquia",36.20,36.16,"At 13:2","O Espírito separa Barnabé e Saulo para a primeira viagem missionária.",5],
+["Éfeso",37.94,27.34,"At 19:1–7","Doze discípulos de João Batista recebem o Espírito.",5],
+["Corinto",37.91,22.88,"1Co 12–14","A igreja para a qual Paulo escreve sobre dons, ordem no culto e amor.",10],
+["Monte Sinai",28.54,33.98,"Êx 19 · Êx 31:3","Deus desce em fogo; Bezalel é cheio do Espírito para fazer o tabernáculo.",3],
+["Babilônia",32.54,44.42,"Ez 36–37","No exílio, Ezequiel vê o vale de ossos secos e a promessa do Espírito dentro do povo.",4]];
+const HIS=[
+["c. 30","Pentecostes","O Espírito desce sobre os discípulos em Jerusalém (At 2).",5],
+["c. 160","Montanismo","Montano, na Frígia, diz trazer novas profecias acima dos apóstolos. A igreja rejeita, mas o debate sobre profecia começa.",10],
+["325","Concílio de Niceia","O credo termina só com \"e no Espírito Santo\": o assunto ainda não estava em debate.",8],
+["c. 375","Basílio, Sobre o Espírito Santo","Com Atanásio, defende a divindade do Espírito contra os pneumatômacos (\"lutadores contra o Espírito\").",8],
+["381","Concílio de Constantinopla","O Espírito é confessado como \"Senhor e doador da vida\", adorado e glorificado com o Pai e o Filho.",8],
+["c. 400–420","Agostinho, A Trindade","Descreve o Espírito como o amor entre o Pai e o Filho. Influencia todo o Ocidente.",8],
+["589","Concílio de Toledo","Na Espanha, o filioque (\"e do Filho\") entra no credo.",8],
+["1054","Grande Cisma","Oriente e Ocidente se separam; o filioque está entre as causas.",8],
+["1559","Calvino, Institutas","Última edição. O testemunho interno do Espírito convence o crente de que a Escritura é Palavra de Deus.",9],
+["1674","John Owen, Pneumatologia","O puritano escreve um dos tratados mais completos sobre a obra do Espírito.",9],
+["1738–1740","Avivamentos","John Wesley sente o coração \"estranhamente aquecido\"; Edwards e Whitefield no Grande Despertamento.",9],
+["1906","Rua Azusa","Em Los Angeles, o avivamento liderado por William Seymour espalha o pentecostalismo pelo mundo.",9],
+["1910–1911","Pentecostalismo no Brasil","Congregação Cristã (Louis Francescon, 1910) e Assembleia de Deus em Belém do Pará (Gunnar Vingren e Daniel Berg, 1911).",9],
+["1960–1967","Renovação carismática","Chega às igrejas históricas (Dennis Bennett, 1960) e à Igreja Católica (Duquesne, 1967).",10],
+["1980","Terceira Onda","John Wimber e a Vineyard: sinais e prodígios sem exigir a doutrina pentecostal do segundo batismo.",10]];
+const LI={
+bible:'<path d="M4 5.5C6.5 4.5 9.5 4.6 12 6.5c2.5-1.9 5.5-2 8-1v13c-2.5-1-5.5-.9-8 1-2.5-1.9-5.5-2-8-1z"/><path d="M12 6.5v13"/>',
+exe:'<path d="M6 3h8l4 4v6"/><path d="M6 3v18h6"/><path d="M14 3v4h4"/><circle cx="17" cy="17" r="3"/><path d="m19.2 19.2 2.3 2.3"/>',
+plan:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
+dev:'<path d="M12 21s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7.5 2.8C19.5 16.4 12 21 12 21z"/><path d="M12 3v2M5.5 5.5 7 7M18.5 5.5 17 7"/>',
+mem:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+cad:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3M3 7h3M3 12h3M3 17h3"/>',
+teo:'<rect x="4" y="4" width="16" height="4" rx="1"/><rect x="4" y="10" width="16" height="4" rx="1"/><rect x="4" y="16" width="16" height="4" rx="1"/><path d="M7 6h.01M7 12h.01M7 18h.01"/>',
+map:'<path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20z"/><path d="M8.5 4v13.5M15.5 6.5V20"/>',
+his:'<path d="M12 2v3M10.5 3.5h3"/><path d="m5 11 7-5 7 5"/><path d="M6 10v10h12V10"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/>',
+voz:'<path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2h-6v-2"/>',
+home:'<path d="m3.5 11 8.5-7 8.5 7"/><path d="M6 9.5V20h12V9.5"/>',
+hoje:'<path d="M12 3c2.8 3.6 6 6.4 6 10.6A6 6 0 0 1 6 13.6c0-2.7 1.6-4.6 3-6.3.3 1.9 1.2 2.8 2.2 3.2C10.6 7.6 11.7 5.1 12 3z"/>',
+back:'<path d="m15 5-7 7 7 7"/>',arrow:'<path d="M5 12h13M13 6l6 6-6 6"/>',mic:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>'};
+const LIc=(k,c="li")=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LI[k]}</svg>`;
+const MORE={exegese:["Exegese","O texto da semana palavra por palavra: original, contexto e sentido.","exe"],plano:["Plano de leitura","As 12 semanas, dia a dia. Toque num dia para abrir o roteiro.","plan"],devocional:["Devocional","Uma meditação curta e uma oração para a semana.","dev"],teologia:["Teologia sistemática","A doutrina do Espírito Santo (Pneumatologia) organizada por temas.","teo"],atlas:["Atlas bíblico","Onde o Espírito agiu: os lugares no mapa e o que aconteceu em cada um.","map"],historia:["História da Igreja","Como a igreja entendeu o Espírito, de Pentecostes até hoje.","his"]};
+let more="exegese";
+document.querySelector("main").insertAdjacentHTML("afterbegin",`<section class="band home" data-tab="inicio" id="inicio"><div class="wrap">
+<div class="hban" id="hban"><div class="hb-tx"><span class="hb-k" id="hbk"></span><h2 class="hb-t" id="hbt"></h2><div class="hb-p"><i id="hbp"></i></div><button class="hb-go" data-tab-go="hoje">Continuar o estudo ${LIc("arrow","la")}</button></div><div class="hb-art" id="hbart"></div></div>
+<div class="tiles scroll">${[["hoje","bible","Bíblia","textos"],["exegese","exe","Exegese"],["plano","plan","Plano de leitura"],["devocional","dev","Devocional"],["d","mem","Decorar","decorar"],["d","cad","Caderno","caderno"]].map(t=>`<button class="tile" ${t[3]?`data-tab-go="${t[3]}"`:`data-more="${t[0]}"`}>${LIc(t[1])}<span>${t[2]}</span></button>`).join("")}</div>
+<h2 class="xh"><span>Explore os</span><b>conteúdos</b></h2>
+<div class="xg">${[["teologia","teo","Teologia sistemática"],["atlas","map","Atlas bíblico"],["historia","his","História da Igreja"],["vozes","voz","Tradições cristãs",1],["exegese","exe","Exegese da semana"],["devocional","dev","Devocional da semana"]].map(t=>`<button class="xc" ${t[3]?`data-tab-go="${t[0]}"`:`data-more="${t[0]}"`}>${LIc(t[1])}<b>${t[2]}</b><span class="xa">${LIc("arrow","la")}</span></button>`).join("")}</div>
+</div></section>
+<section class="band more" data-tab="mais" id="mais"><div class="wrap"><button class="mback" data-tab-go="inicio">${LIc("back","la")}Início</button><h2 class="xh mh"><b id="mt"></b></h2><p class="msub" id="ms"></p><div id="mbody"></div></div></section>`);
+{const sc=document.querySelector(".top .scene");if(sc)document.getElementById("hbart").innerHTML=sc.outerHTML.replace(/(id="|url\(#)g-/g,"$1hg-")}
+document.querySelector(".tabs").innerHTML=[["inicio","home","Início"],["hoje","hoje","Hoje"],["textos","bible","Bíblia"],["decorar","mem","Decorar"],["caderno","cad","Caderno"]].map(t=>`<button class="tab" data-tab-go="${t[0]}">${LIc(t[1],"")}${t[2]}</button>`).join("");
+function openMore(k){more=k;renderMore();showTab("mais",true);if(!phone.matches)document.getElementById("mais").scrollIntoView({behavior:"smooth"})}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-tab-go]");if(g&&!phone.matches){const el=document.getElementById(g.dataset.tabGo);if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth"}),0)}
+ const t=e.target.closest("[data-more],[data-pl],[data-teo],[data-dvs]");if(!t)return;
+ if(t.dataset.dvs){const d=DV[wi];say(d[0]+". "+d[1]+" Oração: "+d[2]);return}
+ if(t.dataset.more)openMore(t.dataset.more);
+ else if(t.dataset.pl){const [a,b]=t.dataset.pl.split("-").map(Number);wi=a;di=b;history.replaceState(null,"","#semana-"+(wi+1));renderMain();wkIntoView();showTab("hoje",true);if(!phone.matches)document.getElementById("hoje").scrollIntoView({behavior:"smooth"})}
+ else if(t.dataset.teo){wi=+t.dataset.teo;di=0;history.replaceState(null,"","#semana-"+(wi+1));renderMain();wkIntoView();openMore("exegese")}});
+function px(la,lo){return [Math.round((lo-22)/(45-22)*340+10),Math.round((39.5-la)/(39.5-27.5)*230+10)]}
+function renderMore(){const m=MORE[more],w=W[wi],b=document.getElementById("mbody");if(!b)return;
+ document.getElementById("mt").textContent=m[0];
+ document.getElementById("ms").textContent=more==="exegese"||more==="devocional"?"Semana "+(wi+1)+" · "+w.t+". "+m[1]:m[1];
+ let h="";
+ if(more==="exegese")h=`<div class="exterm"><small>Termo da semana</small><b>${esc(w.term)}</b><span>Leia antes o contexto: ${w.ch.map(c=>`<a href="${link(c[1])}" target="_blank" rel="noopener">${esc(c[0])}</a>`).join(", ")}</span></div>`+EX[wi].map(x=>`<article class="exc"><div class="exr">${esc(x[0])}</div><div class="exw">${esc(x[1])}</div><p>${esc(x[2])}</p></article>`).join("")+`<div class="exterm alt"><small>${esc(w.idea[0])}</small><span>${esc(w.idea[1])}</span></div><p class="msub">Escolha outra semana no topo da tela.</p>`;
+ else if(more==="devocional"){const d=DV[wi];h=`<article class="dvc"><small>${esc(w.mem)}</small><blockquote>${esc(memText(wi))}</blockquote><h3>${esc(d[0])}</h3><p>${esc(d[1])}</p><div class="dvo"><small>Oração</small>${esc(d[2])}</div><button class="btn pri" data-dvs="1">${UI("mic")}Ouvir o devocional</button></article>`}
+ else if(more==="plano")h=`<div class="plg">${W.map((x,i)=>`<article class="plw" style="--wc:${LV[x.l][1]}"><div class="plh"><span class="pln">${i+1}</span><div><b>${esc(x.t)}</b><small>${esc(LV[x.l][0])} · ${x.ch.map(c=>c[0]).join(", ")}</small></div></div><div class="pld">${DAYS.map((d,j)=>`<button class="pd${S.done[i+"-"+j]?" ok":""}" data-pl="${i}-${j}" aria-label="Semana ${i+1}, ${d}: ${esc(plan(i)[j][0])}${S.done[i+"-"+j]?", feito":""}"><b>${d}</b><small>${["Leitura","Exegese","Teologia","Pesquisa","Escrita","Revisão"][j]}</small></button>`).join("")}</div></article>`).join("")}</div>`;
+ else if(more==="teologia")h=`<div class="teg">${TEO.map((x,i)=>`<article class="tec"><span class="ten">${String(i+1).padStart(2,"0")}</span><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p><small>${esc(x[2])}</small><button class="xlink" data-teo="${x[3]}">Estudar na semana ${x[3]+1} ${LIc("arrow","la")}</button></article>`).join("")}</div>`;
+ else if(more==="atlas"){const isr=ATL.filter(a=>a[2]<36&&a[2]>34.5&&a[1]>31);
+  h=`<div class="atm"><svg viewBox="0 0 360 250" role="img" aria-label="Mapa dos lugares"><rect width="360" height="250" rx="16" class="sea"/><path class="land" d="${[[41,20],[41,47],[26,47],[26,20],[32.9,20],[32.9,22],[31.8,25.2],[31.2,29.9],[31.26,32.3],[31.5,34.45],[32.08,34.77],[32.8,35.0],[33.27,35.2],[33.9,35.5],[34.43,35.83],[35.5,35.78],[36.6,36.17],[36.8,35.0],[36.8,34.6],[36.15,32.9],[36.5,32.0],[36.88,30.7],[36.6,29.1],[37.0,27.4],[38.4,27.1],[39.5,26.4],[41,26.2],[41,23.0],[39.5,23.0],[38.4,23.8],[37.65,24.0],[37.95,23.2],[37.5,23.1],[36.45,22.5],[36.4,22],[36.4,20]].map((p,i)=>(i?"L":"M")+px(p[0],p[1]).join(" ")).join("")}Z${[[35.1,32.3],[35.4,33.5],[35.7,34.6],[35.3,34.0],[34.6,33.0],[34.7,32.4]].map((p,i)=>(i?"L":"M")+px(p[0],p[1]).join(" ")).join("")}Z"/><text x="70" y="150" class="seat">Mar Mediterrâneo</text>${ATL.filter(a=>!isr.includes(a)).map(a=>{const p=px(a[1],a[2]);return `<g><circle cx="${p[0]}" cy="${p[1]}" r="5" class="pin"/><text x="${a[2]>42?p[0]-8:p[0]+8}" y="${p[1]+4}" class="pt"${a[2]>42?' text-anchor="end"':""}>${esc(a[0])}</text></g>`}).join("")}${(()=>{const p=px(31.9,35.2);return `<g><circle cx="${p[0]}" cy="${p[1]}" r="9" class="pin isr"/><text x="${p[0]+12}" y="${p[1]+4}" class="pt">Terra de Israel</text></g>`})()}</svg></div>
+  <div class="atg">${ATL.map(a=>`<article class="atc"><div><b>${esc(a[0])}</b><small>${esc(a[3])}</small></div><p>${esc(a[4])}</p><button class="xlink" data-teo="${a[5]}">Semana ${a[5]+1} ${LIc("arrow","la")}</button></article>`).join("")}</div>`}
+ else if(more==="historia")h=`<ol class="tl">${HIS.map(x=>`<li><span class="ty">${esc(x[0])}</span><div><b>${esc(x[1])}</b><p>${esc(x[2])}</p><button class="xlink" data-teo="${x[3]}">Semana ${x[3]+1} ${LIc("arrow","la")}</button></div></li>`).join("")}</ol>`;
+ b.innerHTML=h}
+function renderHome(){const w=W[wi],l=LV[w.l],k=document.getElementById("hbk");if(!k)return;
+ k.textContent="Semana "+(wi+1)+" · "+l[0];document.getElementById("hbt").textContent=w.t;
+ const tot=Object.values(S.done).filter(Boolean).length;document.getElementById("hbp").style.width=Math.round(tot/72*100)+"%";
+ renderMore()}
+
+const TK="estudo-es-aba2";let tab="inicio";try{tab=sessionStorage.getItem(TK)||"inicio"}catch(e){}
 const phone=matchMedia("(max-width:820px)");
-function showTab(n,top){tab=n;try{sessionStorage.setItem(TK,n)}catch(e){}
+function showTab(n,top){tab=n;document.body.dataset.tab=n;try{sessionStorage.setItem(TK,n)}catch(e){}
  document.querySelectorAll("[data-tab]").forEach(el=>el.classList.toggle("on",el.dataset.tab===n));
  document.querySelectorAll(".tab").forEach(b=>{if(b.dataset.tabGo===n)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  if(top&&phone.matches)window.scrollTo(0,0)}
@@ -622,6 +767,92 @@ h1,h2,h3{letter-spacing:-.025em;font-weight:800}
 @media(min-width:821px){.stats{flex-wrap:nowrap}.stat{min-width:0;flex:1 1 0}.stat:first-child{flex-grow:1.3}.wk{width:86px}.wk small{font-size:11px}}
 @media(max-width:820px){.stats{margin-top:24px}.top .scene{width:100px}}
 @media(max-width:820px){#textos{padding-top:30px!important}}
+/* ===== Início no estilo de app de estudo: banner, atalhos e conteúdos ===== */
+:root{--bg:light-dark(#f6f1e9,#100d12);--card:light-dark(#fffdf9,#1b1619);--line:light-dark(#e7ddcf,#2e262b);--ink:light-dark(#1d1715,#f3ede6);--mut:light-dark(#6b6058,#b3a89f);--wine:light-dark(#8e1d2c,#ff7a6b);--org:#f2661c;--disp:'Oswald','Plus Jakarta Sans',system-ui,sans-serif}
+body{background:var(--bg);background-image:none}
+#mais:not(.on){display:none}
+.home{padding-top:clamp(18px,3vw,40px)}
+.hban{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;gap:10px;border-radius:24px;overflow:hidden;color:#fff;padding:26px 24px;min-height:210px;
+ background:radial-gradient(500px 300px at 90% 30%,rgba(255,106,43,.35),transparent 60%),radial-gradient(400px 260px at 75% 90%,rgba(91,108,255,.35),transparent 60%),linear-gradient(120deg,#120f14 0,#221519 55%,#2b1a20 100%);box-shadow:0 24px 40px -22px rgba(30,10,10,.6)}
+.hb-k{display:block;font:700 12px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase;color:#ff8a4c}
+.hb-t{font:700 clamp(26px,4.4vw,44px)/1.02 var(--disp);text-transform:uppercase;letter-spacing:.005em;margin:10px 0 12px}
+.hb-p{height:5px;border-radius:5px;background:rgba(255,255,255,.18);max-width:220px;overflow:hidden}.hb-p i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc53d,#ff6a2b)}
+.hb-go{margin-top:16px;display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:#fff;font:600 15px 'Plus Jakarta Sans',sans-serif;padding:6px 0;border-bottom:2px solid #fff}
+.la{width:18px;height:18px;flex:none}
+.hb-art .scene{width:100%;max-height:220px;filter:drop-shadow(0 20px 30px rgba(0,0,0,.5))}
+.tiles{display:flex;gap:12px;margin:18px 0 6px;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.tile{flex:none;width:112px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font:600 14px/1.2 'Plus Jakarta Sans',sans-serif;text-align:center;padding:10px 8px;scroll-snap-align:start;box-shadow:0 2px 0 var(--line);transition:transform .12s}
+.tile:active,.xc:active{transform:translateY(2px)}
+.li{width:30px;height:30px;color:var(--ink);flex:none}
+.xh{display:flex;flex-direction:column;font-family:var(--disp);text-transform:uppercase;line-height:.95;margin:24px 0 16px;letter-spacing:0}
+.xh span{font-weight:300;font-size:clamp(34px,5vw,52px)}.xh b{font-weight:700;font-size:clamp(40px,6vw,62px);color:var(--wine)}
+.xg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.xc{display:flex;align-items:center;gap:14px;min-height:76px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:14px 14px 14px 18px;text-align:left;box-shadow:0 2px 0 var(--line);transition:transform .12s}
+.xc b{flex:1;font:600 17px/1.2 var(--disp);letter-spacing:.01em;font-size:19px}
+.xa{width:34px;height:34px;border-radius:50%;background:var(--org);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 3px 0 #b8460c}
+.xa .la{width:18px;height:18px}
+/* telas de conteúdo */
+.mback{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--wine);font-weight:700;font-size:15px;padding:6px 0;min-height:44px}
+.mh{margin:6px 0 6px}.mh b{font-size:clamp(34px,5.4vw,54px)}
+.msub{color:var(--mut);margin:0 0 18px;max-width:64ch}
+.exterm{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--org);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.exterm small,.dvc small,.dvo small{font:700 12px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--org)}
+.exterm b{font-size:17px}.exterm span{color:var(--mut);font-size:15px}.exterm a{color:var(--wine);font-weight:700}
+.exterm.alt{border-left-color:var(--wine);margin-top:14px}
+.exc{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.exr{font:700 20px var(--disp);color:var(--wine);text-transform:uppercase;letter-spacing:.02em}
+.exw{display:inline-block;margin:6px 0 2px;font:600 italic 17px Literata,serif;background:light-dark(#fff0e6,#2c1a12);color:light-dark(#9a3a08,#ffb27e);padding:2px 10px;border-radius:8px}
+.exc p{margin:6px 0 0}
+.dvc{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:22px;max-width:720px}
+.dvc blockquote{margin:8px 0 16px;font:600 21px/1.45 Literata,serif}
+.dvc h3{font:700 24px var(--disp);text-transform:uppercase;color:var(--wine)}
+.dvo{margin:16px 0;padding:14px 16px;border-radius:16px;background:light-dark(#fbf4ea,#241c1a);font-style:italic;display:flex;flex-direction:column;gap:4px}
+.dvc .btn.pri,.cad .big{background:var(--org);box-shadow:0 4px 0 #b8460c,0 12px 20px -10px var(--org)}
+.plg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.plw{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px}
+.plh{display:flex;gap:12px;align-items:center;margin-bottom:10px}.plh b{display:block;line-height:1.2}.plh small{color:var(--mut);font-size:13px}
+.pln{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font:700 18px var(--disp);background:var(--wc)}
+.pld{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pd{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:50px;padding:2px;line-height:1.1}
+.pd b{display:block;font-size:13px}.pd small{font-size:10px;color:var(--mut)}
+.pd.ok{background:var(--wc);border-color:var(--wc);color:#fff}.pd.ok small{color:#fff}
+.teg,.atg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.tec,.atc{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.ten{font:700 30px/1 var(--disp);color:var(--org)}
+.tec h3{font:700 21px var(--disp);text-transform:uppercase}.tec p,.atc p{margin:0}.tec small,.atc small{color:var(--wine);font-weight:700;font-size:13px}
+.atc>div{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.atc b{font:700 20px var(--disp);text-transform:uppercase}
+.xlink{align-self:flex-start;margin-top:auto;display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--org);font-weight:700;font-size:14px;padding:6px 0;min-height:40px}
+.xlink .la{width:16px;height:16px}
+.atm{border-radius:18px;overflow:hidden;border:1.5px solid var(--line);margin-bottom:14px;max-width:720px}
+.atm svg{display:block;width:100%;height:auto}
+.atm .sea{fill:light-dark(#cfe3ee,#14283a)}.atm .land{fill:light-dark(#efe4d0,#2a2420);stroke:light-dark(#d9c7a8,#3d342d);stroke-width:1;fill-rule:evenodd}
+.atm .seat{font:italic 11px Literata,serif;fill:light-dark(#4b7690,#7fa8c4)}
+.atm .pin{fill:var(--org);stroke:#fff;stroke-width:2}.atm .pin.isr{fill:var(--wine)}
+.atm .pt{font:700 11px 'Plus Jakarta Sans',sans-serif;fill:var(--ink);paint-order:stroke;stroke:light-dark(#efe4d0,#2a2420);stroke-width:3px}
+.tl{list-style:none;margin:0;padding:0 0 0 6px;border-left:3px solid var(--line);max-width:760px}
+.tl li{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:0 0 18px 18px}
+.tl li::before{content:"";position:absolute;left:-11px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--org);border:3px solid var(--bg)}
+.ty{font:700 17px var(--disp);color:var(--wine)}.tl b{font:700 18px var(--disp);text-transform:uppercase;letter-spacing:.01em}.tl p{margin:2px 0 0}
+/* ajustes gerais para combinar */
+.top{background:radial-gradient(700px 400px at 90% 10%,rgba(255,106,43,.35),transparent 60%),radial-gradient(600px 400px at 0 110%,rgba(91,108,255,.3),transparent 55%),linear-gradient(120deg,#120f14,#2b1a20)}
+.hh{font-family:var(--disp);text-transform:uppercase;font-weight:700;letter-spacing:.01em}
+.btn.pri{background:var(--org);box-shadow:0 4px 0 #b8460c,0 12px 20px -10px var(--org)}
+@media(max-width:820px){
+ body[data-tab=inicio] .top,body[data-tab=mais] .top .stats{display:none}
+ body[data-tab=mais] .top h1{font-size:18px}body[data-tab=mais] .top h1 em{display:none}body[data-tab=mais] .top .scene{width:56px}
+ .home{padding-top:calc(14px + env(safe-area-inset-top))}
+ .hban{grid-template-columns:minmax(0,1fr) 110px;padding:20px 18px;min-height:180px}
+ .hb-art .scene{max-height:150px}
+ .tile{width:96px;min-height:100px;font-size:13px}
+ .xg{grid-template-columns:1fr 1fr;gap:10px}
+ .xc{flex-direction:column;align-items:flex-start;gap:10px;min-height:128px;padding:14px;position:relative}
+ .xc b{font-size:17px;padding-right:30px}.xc .xa{position:absolute;right:12px;bottom:12px;width:30px;height:30px}
+ .tl li{grid-template-columns:1fr;gap:2px}
+ .tabs{background:light-dark(rgba(255,253,249,.88),rgba(27,22,25,.88));border-color:light-dark(rgba(231,221,207,.9),rgba(255,255,255,.08))}
+ .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ .tab[aria-current=page]{color:#fff;background:var(--org);box-shadow:0 4px 0 #b8460c,0 10px 18px -8px var(--org)}
+}
+
 
 </style>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
