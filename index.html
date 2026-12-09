@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3fbf">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Espírito Santo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>Estudo: Espírito Santo</title>
+<meta name="claude:search" content="Visual moderno e vibrante com ícones 3D, cartões com profundidade e menu flutuante. Tem um caderno com o estudo completo, anotações pessoais por semana e download em PDF. Site colorido de estudo bíblico em 12 semanas sobre o Espírito Santo, em três níveis: fundamentos, intermediário e avançado. Mostra o roteiro de cada dia, os versículos por extenso com botão para ouvir, um treino para decorar versículos e o que cada tradição cristã ensina. No celular funciona como um aplicativo, com menu de abas embaixo: Hoje, Textos, Decorar e Vozes. Parece uma Bíblia de estudo ilustrada com plano de leitura, áudio e cartões de memorização.">
+<link href="fonts.css" rel="stylesheet">
+<style>
+/* VOICE: animado e caloroso, como um caderno de estudo de jovem da igreja, cheio de cor mas organizado
+   IDEA: um culto ao amanhecer: céu azul forte, chama, pomba e vento; cada nível tem sua cor
+   PICTURE: cena ilustrada de chama, pomba e vento no topo; cartão colorido do versículo da semana
+   COLOUR and TYPE: azul real de fundo, chama laranja, verde-água, laranja e rosa-vinho para os níveis; Plus Jakarta Sans na interface e títulos, Literata na Escritura; ícones 3D de massinha, vidro e profundidade
+   LAYOUT: topo ilustrado com semanas, painel do dia ao lado do versículo, textos, faixa de treino, vozes, como instalar */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#0d1226);--ink:light-dark(#1a1b2e,#eef0fb);--mut:light-dark(#5d6078,#a4abc6);--line:light-dark(#ebe6dc,#262d4a);--card:light-dark(#ffffff,#161d38);--sky:#1f3fbf;--sky2:#2b55e6;--flame:#ff6a2b;--gold:#ffc53d;--c1:#0fb39a;--c2:#ff8a1f;--c3:#e0457b;--lc:var(--c1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0;font-weight:800}
+h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:19px;font-weight:600}
+button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,.gap:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto}
+button,a,.gap,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tabs{display:none}
+@media(max-width:820px){
+ body{font-size:16px;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ .band{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+ [data-tab]:not(.on){display:none}
+ .tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(0,0,0,.08)}
+ .tab{border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;font-size:11.5px;padding:0;font-weight:800;border-radius:14px}
+ .tab svg{width:24px;height:24px}
+ .tab[aria-current=page]{color:var(--sky2);background:light-dark(#eef2ff,#1c2650)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-book" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v16H6.5a1.5 1.5 0 0 0 0 3H20v1H6.5A2.5 2.5 0 0 1 4 19.5z"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></symbol><symbol id="i-library" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h4v18H3zM8 3h4v18H8zM13.2 4.1l3.9-1 4.4 17-3.9 1z"/></symbol><symbol id="i-help" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 14a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm.1-10C9.8 6 8.3 7.4 8.2 9.4h2.1c.1-.9.8-1.5 1.8-1.5s1.7.6 1.7 1.4c0 .7-.3 1.1-1.3 1.7-1.2.7-1.7 1.5-1.6 2.8v.6h2v-.5c0-.8.3-1.2 1.4-1.8 1.1-.7 1.7-1.6 1.7-2.9C16 7.3 14.4 6 12.1 6z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-1.2 13.4-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4z"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></symbol><symbol id="i-ext" viewBox="0 0 24 24" fill="currentColor"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14zM5 5h6v2H7v10h10v-4h2v6H5z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 5c5 0 9 4.5 10 7-1 2.5-5 7-10 7S3 14.5 2 12c1-2.5 5-7 10-7zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol><symbol id="i-type" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v4h-2.5V6.5h-4v11h2V20h-7v-2.5h2v-11h-4V8H4z"/></symbol><symbol id="i-chat" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4V5a2 2 0 0 1 2-2zm4 5v2h8V8zm0 4v2h5v-2z"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zm-2 18h4v1a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c3 4 7 7 7 12a7 7 0 0 1-14 0c0-3 2-5 3.5-7 .5 2 1.5 3 2.5 3.5C10.5 7 11.8 4.4 12 2z"/></symbol><symbol id="i-down" viewBox="0 0 24 24" fill="currentColor"><path d="M11 3h2v9.6l3.3-3.3 1.4 1.4L12 16.4l-5.7-5.7 1.4-1.4 3.3 3.3zM5 19h14v2H5z"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3a5 5 0 0 1-4.4 5A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 13 5 5 0 0 1 4 8V5h3zM6 7v1a3 3 0 0 0 1.4 2.5A5 5 0 0 1 7 9V7zm12 0h-1v2a5 5 0 0 1-.4 1.5A3 3 0 0 0 18 8z"/></symbol><symbol id="i-cal" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h2v2h6V2h2v2h3v17H4V4h3zM6 10v9h12v-9zm2 2h3v3H8z"/></symbol><symbol id="i-spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2zM19 15l1 2.5 2.5 1-2.5 1L19 22l-1-2.5-2.5-1 2.5-1z"/></symbol><symbol id="i-note" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h11a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 4v2h8V6zm0 4v2h8v-2zm0 4v2h5v-2z"/></symbol><symbol id="i-mic" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 2.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></symbol></svg>
+
+<style>
+.top{background:var(--sky);color:#fff;position:relative;overflow:hidden}
+.top .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center}
+.top h1{font-size:clamp(36px,5.6vw,64px);letter-spacing:-.01em}
+.top h1 em{font-style:normal;color:var(--gold)}
+.top p{margin:12px 0 0;color:#dbe3ff;max-width:46ch;font-size:18px}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.stat{background:rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;min-width:150px}
+.stat b{display:block;font:800 30px/1 'Plus Jakarta Sans',sans-serif;color:var(--gold)}.stat span{font-size:14px;color:#dbe3ff}
+.bar{height:10px;background:rgba(255,255,255,.18);border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--flame));width:0;transition:width .6s}
+.scene{width:100%;height:auto;max-height:330px}
+.scene .fl{transform-origin:200px 250px;animation:flick 2.6s ease-in-out infinite}
+@keyframes flick{50%{transform:scale(1.04,.97) rotate(-1.5deg)}}
+.weeks{display:flex;gap:10px;margin-top:26px;padding:4px 2px 10px}
+.wk{flex:none;min-height:64px;width:84px;border:0;border-radius:16px;padding:8px 10px;text-align:left;line-height:1.15;color:#fff;background:rgba(255,255,255,.1);position:relative}
+.wk b{display:block;font:800 22px 'Plus Jakarta Sans',sans-serif}.wk small{font-size:12px;opacity:.9}
+.wk::after{content:"";position:absolute;left:10px;right:10px;bottom:6px;height:4px;border-radius:4px;background:var(--wc)}
+.wk[aria-current=true]{background:var(--wc);color:#fff;transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.wk[aria-current=true]::after{background:#fff}
+.wk .ok{position:absolute;top:6px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#1a1b2e;font-size:12px;display:grid;place-items:center;font-weight:800}
+@media(max-width:760px){.top .grid{grid-template-columns:1fr}.scene{max-height:200px}}
+@media(max-width:820px){.top.band{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:10px}
+ .top .scene,.top p{display:none}.top h1{font-size:24px}.top h1 em{display:block;font-size:17px;margin-top:2px}
+ .stats{gap:8px;margin-top:12px;flex-wrap:nowrap}.stat{min-width:0;padding:8px 10px;border-radius:12px;flex:1}.stat b{font-size:20px}.stat span{font-size:11px;line-height:1.2;display:block}
+ .weeks{margin-top:12px;gap:8px;scroll-snap-type:x proximity}.wk{width:86px;min-height:56px;padding:6px 8px;scroll-snap-align:center}.wk small{font-size:11px}.wk b{font-size:19px}.hero .vcard{order:1}}
+</style>
+<header class="top band">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h1>O Espírito Santo, <em>uma semana de cada vez</em></h1>
+        <p>Ler, entender, decorar e saber responder. Doze semanas, três níveis, um pouco por dia.</p>
+        <div class="stats">
+          <div class="stat" style="flex:1"><span class="ic3" style="--ic:#ffb020"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg></span><b id="pct">0%</b><span>do estudo feito</span><div class="bar"><i id="pbar"></i></div></div>
+          <div class="stat"><span class="ic3" style="--ic:#ff4f8b"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg></span><b id="memn">0</b><span>de 12 versículos decorados</span></div>
+          <div class="stat"><span class="ic3" style="--ic:#18c29c"><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg></span><b id="seq">0</b><span>dias estudados</span></div>
+        </div>
+      </div>
+      <svg class="scene" viewBox="0 0 400 320" role="img" aria-label="Chama, pomba e vento em 3D">
+<defs>
+<radialGradient id="g-orb" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#9db2ff"/><stop offset=".45" stop-color="#4d6bff"/><stop offset="1" stop-color="#2a1fb0"/></radialGradient>
+<radialGradient id="g-glow" cx="50%" cy="60%" r="50%"><stop offset="0" stop-color="#ffb347" stop-opacity=".9"/><stop offset="1" stop-color="#ff6a2b" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-fl" x1="0" y1="1" x2=".3" y2="0"><stop offset="0" stop-color="#ff2e63"/><stop offset=".45" stop-color="#ff6a2b"/><stop offset="1" stop-color="#ffb02e"/></linearGradient>
+<linearGradient id="g-fl2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffc53d"/></linearGradient>
+<linearGradient id="g-dv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9d4ff"/></linearGradient>
+<linearGradient id="g-wd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7ef0d8" stop-opacity="0"/><stop offset=".5" stop-color="#7ef0d8"/><stop offset="1" stop-color="#b9a6ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="g-pl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d7dff"/><stop offset="1" stop-color="#3322b8"/></linearGradient>
+</defs>
+<ellipse cx="200" cy="292" rx="120" ry="18" fill="#0b0f5c" opacity=".45"/>
+<path d="M90 268 a110 26 0 0 0 220 0 v-12 a110 26 0 0 0-220 0z" fill="url(#g-pl)"/>
+<ellipse cx="200" cy="256" rx="110" ry="26" fill="#8f9bff"/><ellipse cx="200" cy="254" rx="96" ry="20" fill="#aab3ff" opacity=".6"/>
+<g class="orb"><circle cx="200" cy="150" r="112" fill="url(#g-orb)"/><ellipse cx="160" cy="92" rx="46" ry="26" fill="#fff" opacity=".22" transform="rotate(-28 160 92)"/></g>
+<circle cx="200" cy="190" r="90" fill="url(#g-glow)"/>
+<g fill="none" stroke="url(#g-wd)" stroke-width="7" stroke-linecap="round" class="wind"><path d="M24 128 q46 -28 100 0 t92 0"/><path d="M230 80 q40 -22 84 0 t70 -6"/><path d="M14 214 q50 -22 104 2"/></g>
+<g class="fl"><path d="M200 70c30 42 62 74 62 124a62 62 0 0 1-124 0c0-34 20-54 34-74 4 22 14 34 26 38-8-34 0-62 2-88z" fill="url(#g-fl)"/><path d="M180 120c-10 20-22 34-22 62 0 10 3 20 8 28-14-10-20-26-20-40 0-22 18-36 34-50z" fill="#fff" opacity=".25"/><path d="M200 150c16 22 30 36 30 58a30 30 0 0 1-60 0c0-18 10-26 18-38 2 10 6 16 12 18-2-14 0-26 0-38z" fill="url(#g-fl2)"/></g>
+<g transform="translate(262 40)"><g class="dove"><ellipse cx="54" cy="66" rx="30" ry="5" fill="#0b0f5c" opacity=".25"/><path d="M10 40c10-26 40-34 62-22 10-12 26-14 36-6-14 2-22 10-26 22-8 26-40 36-72 26l-14 10 4-16c-4-4 6-10 10-14z" fill="url(#g-dv)"/><path d="M48 30c-10-24 2-40 22-46-6 16-4 30 4 40z" fill="#e6ecff"/><path d="M30 44c14 4 30 0 40-10" stroke="#aebcff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="92" cy="20" r="2.8" fill="#1a1b2e"/></g></g>
+<g fill="#fff" class="spk"><path d="M70 70l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M340 200l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" opacity=".8"/><circle cx="120" cy="40" r="3" opacity=".7"/><circle cx="350" cy="140" r="2.5" opacity=".6"/><circle cx="60" cy="250" r="2" opacity=".6"/></g>
+</svg>
+    </div>
+    <nav class="weeks scroll" id="weeks" aria-label="Semanas"></nav>
+  </div>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,44px);align-items:start}
+.lvl{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:800;padding:5px 12px;border-radius:99px;color:#fff;background:var(--lc);margin-bottom:12px}
+.days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:20px 0 14px}
+.day{min-height:60px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;line-height:1.1;padding:4px}
+.day small{display:block;font-weight:600;font-size:11px;color:var(--mut)}
+.day[aria-current=true]{background:var(--lc);border-color:var(--lc);color:#fff}.day[aria-current=true] small{color:#fff}
+.day.ok{border-color:var(--c1)}.day.ok small::before{content:"feito · "}
+.task{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px 22px;position:relative}
+.task .t{font:800 24px/1.1 'Plus Jakarta Sans',sans-serif}.task .m{color:var(--mut);font-size:15px;margin-top:4px}
+.task ul{margin:12px 0 0;padding-left:20px}.task li{margin:4px 0}
+.row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.chk{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:800;padding:0 16px;border-radius:12px;background:light-dark(#e7f8f4,#0f2e2a);color:light-dark(#08745f,#5ee0c6)}
+.chk input{width:24px;height:24px;accent-color:var(--c1)}
+.vcard{background:var(--lc);color:#fff;border-radius:26px;padding:30px 28px 26px;position:relative;overflow:hidden;margin:0}
+.vcard::after{content:"";position:absolute;right:-50px;top:-50px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.14)}
+.vcard .ref{font-weight:800;font-size:15px;opacity:.95;position:relative;z-index:1}
+.vcard blockquote{margin:12px 0 0;font:600 clamp(22px,2.7vw,31px)/1.35 Literata,serif;position:relative;z-index:1}
+.vcard .why{margin-top:16px;font-size:16px;opacity:.95;position:relative;z-index:1}
+.vcard .ico{position:absolute;right:22px;top:20px;width:64px;height:64px;z-index:1;color:#fff;opacity:.9}
+.vcard .row2{position:relative;z-index:1}
+.lbtn{min-height:46px;padding:0 18px;border-radius:99px;border:0;background:#fff;color:var(--ink);font-weight:800;display:inline-flex;align-items:center;gap:8px}
+.lbtn svg{width:18px;height:18px}
+.lbtn.ghost{background:transparent;border:2px solid currentColor;color:inherit}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.vcard{order:-1}.days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<main>
+<section class="band on" data-tab="hoje" id="hoje">
+  <div class="wrap hero">
+    <div>
+      <span class="lvl" id="lvl"></span>
+      <h2 id="wtitle"></h2>
+      <p id="wsum" style="color:var(--mut);margin:10px 0 0;font-size:18px"></p>
+      <div class="days" id="days" role="tablist" aria-label="Dias da semana"></div>
+      <div class="task" id="task"></div>
+    </div>
+    <figure class="vcard">
+      <svg class="ico" id="wico" viewBox="0 0 64 64" aria-hidden="true"></svg>
+      <div class="ref">Para decorar esta semana · <span id="mref"></span></div>
+      <blockquote id="mtext"></blockquote>
+      <div class="why" id="mwhy"></div>
+      <div class="row2"><button class="lbtn" data-say="mem"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>Ouvir versículo</button><a class="lbtn ghost" href="#decorar"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Treinar</a></div>
+    </figure>
+  </div>
+</section>
+
+<style>
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:20px}
+.v{border-radius:20px;padding:20px;background:var(--card);display:flex;flex-direction:column;border:2px solid var(--line);border-top:8px solid var(--vc)}
+.v .r{font:800 20px 'Plus Jakarta Sans',sans-serif;color:var(--vc)}.v p{font:400 18px/1.55 Literata,serif;margin:8px 0 14px;flex:1}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:600}
+.btn.pri{background:var(--sky);border-color:var(--sky);color:#fff}
+.btn.say{background:var(--vc);border-color:var(--vc);color:#fff}
+.edit textarea{width:100%;min-height:110px;font:16px/1.5 Literata,serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin:8px 0}
+.note{font-size:14px;color:var(--mut)}
+</style>
+<section class="band" style="padding-top:0" data-tab="textos" id="textos">
+  <div class="wrap">
+    <h2 class="hh"><span class="ic3" style="--ic:#3b5bff"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span>Os textos da semana</h2>
+    <p class="note" style="max-width:70ch;margin:8px 0 0">Leia o capítulo inteiro antes de focar no versículo. Os textos aqui são uma tradução de estudo feita do grego e do hebraico. Para decorar, cole a versão da sua Bíblia em "Usar minha Bíblia": ela fica salva na sua conta.</p>
+    <div class="vs" id="verses"></div>
+  </div>
+</section>
+
+<style>
+.mem{background:var(--flame);color:#fff}
+.mem .note{color:#fff3ea}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.mode{min-height:48px;padding:0 18px;border-radius:99px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-weight:800}
+.mode[aria-pressed=true]{background:#fff;color:var(--flame);border-color:#fff}
+.stage{font:400 clamp(20px,2.3vw,25px)/1.65 Literata,serif;background:var(--card);color:var(--ink);border-radius:22px;padding:22px;min-height:130px}
+.gap{display:inline-block;min-width:2.2em;border-bottom:3px solid var(--flame);color:transparent;cursor:pointer;margin:0 1px}
+.gap.show{color:var(--flame)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.ctl input[type=range]{width:200px;accent-color:#fff}
+#ans{width:100%;min-height:110px;font:16px/1.5 Literata,serif;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.miss{background:light-dark(#ffe0cf,#5a2613);border-radius:4px;padding:0 2px}
+.memlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.mchip{min-height:46px;padding:0 14px;border-radius:99px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:15px;font-weight:600}
+.mchip.ok{background:#fff;color:var(--flame);border-color:#fff;font-weight:800}
+.mem .btn{border-color:rgba(255,255,255,.7);color:#fff}.mem .btn.pri{background:#fff;color:var(--flame);border-color:#fff}
+</style>
+<section class="band mem" id="decorar" data-tab="decorar">
+  <div class="wrap">
+    <h2 class="hh"><span class="ic3" style="--ic:#ffffff"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg></span>Treino para decorar</h2>
+    <p class="note" style="margin:8px 0 0;font-size:17px">Cinco minutos por dia: ouça, leia em voz alta, vá escondendo palavras e termine escrevendo de memória. No sábado, revise todos os anteriores.</p>
+    <div class="modes" role="group" aria-label="Modo de treino">
+      <button class="mode" data-m="ler" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>1 · Ler e ouvir</button>
+      <button class="mode" data-m="esconder" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>2 · Esconder palavras</button>
+      <button class="mode" data-m="letras" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-type"/></svg>3 · Primeiras letras</button>
+      <button class="mode" data-m="testar" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg>4 · Escrever de memória</button>
+    </div>
+    <div class="stage" id="stage" aria-live="polite"></div>
+    <div class="ctl" id="ctl"></div>
+    <div class="memlist" id="memlist" aria-label="Todos os versículos para decorar"></div>
+  </div>
+</section>
+
+<style>
+.voices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:20px}
+.vc{border-radius:20px;padding:20px;background:var(--card);border:2px solid var(--line)}
+.vc .who{display:inline-block;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--tc);color:#fff;margin-bottom:10px}
+.vc p{margin:8px 0 0}
+.idea{margin-top:24px;background:light-dark(#fff4d6,#2b2410);border-radius:20px;padding:20px 22px;display:flex;gap:16px;align-items:flex-start}
+.idea svg{flex:none;width:40px;height:40px;color:#e0a100}
+.idea b{display:block;font:800 20px 'Plus Jakarta Sans',sans-serif;margin-bottom:4px}
+</style>
+<section class="band" id="vozes" data-tab="vozes">
+  <div class="wrap">
+    <h2 class="hh"><span class="ic3" style="--ic:#8b5cf6"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg></span>O que dizem sobre isso</h2>
+    <p class="note" style="margin:8px 0 0;font-size:17px">Como cada tradição lê os textos da semana, e como responder a quem pensa diferente.</p>
+    <div class="voices" id="voices"></div>
+    <div class="idea"><span class="ic3" style="--ic:#ffb020"><svg class="i" aria-hidden="true"><use href="#i-bulb"/></svg></span><svg hidden viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zm-2 18h4v1a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1z"/></svg><div id="idea"></div></div>
+  </div>
+</section>
+<style>
+.cad .top2{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.cad .big{min-height:52px;padding:0 22px;border-radius:99px;border:0;background:var(--sky);color:#fff;font-weight:800;display:inline-flex;align-items:center;gap:10px}
+.cad .big svg{width:20px;height:20px}
+.cad .big[disabled]{opacity:.6}
+#pdfmsg{font-weight:700;color:var(--mut)}
+.cw{background:var(--card);border:2px solid var(--line);border-radius:20px;margin-top:14px;overflow:hidden}
+.cw summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;min-height:64px}
+.cw summary::-webkit-details-marker{display:none}
+.cw .n{grid-row:span 2;width:46px;height:46px;border-radius:14px;background:var(--wc);color:#fff;display:grid;place-items:center;font:800 20px 'Plus Jakarta Sans',sans-serif}
+.cw summary b{font:800 18px/1.2 'Plus Jakarta Sans',sans-serif}.cw summary small{color:var(--mut);font-size:13px;grid-column:2}
+.cw .ar{grid-row:1/3;grid-column:3;color:var(--mut);transition:transform .2s}.cw[open] .ar{transform:rotate(180deg)}
+.cw .bd{padding:0 18px 18px;border-top:2px solid var(--line)}
+.cw h4{font:800 15px 'Plus Jakarta Sans',sans-serif;color:var(--wc);margin:16px 0 4px}
+.cw p,.cw li{margin:4px 0}.cw ul,.cw ol{margin:4px 0;padding-left:20px}
+.cw .sc{font-family:Literata,serif}.cw .bd a{color:var(--wc);font-weight:800}
+.cw .mv{border-left:5px solid var(--wc);padding:6px 0 6px 12px;font:600 18px/1.5 Literata,serif}
+.cw .nt{margin-top:16px;background:light-dark(#fff8e6,#231e10);border-radius:16px;padding:14px}
+.cw .nt .nh{font:800 19px 'Plus Jakarta Sans',sans-serif;display:block}.cw .nt label{font-weight:800;display:block;margin-top:12px}
+.cw .nt textarea{width:100%;min-height:96px;margin-top:4px;font:16px/1.55 Literata,serif;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.cw .nt .st{font-size:13px;color:var(--mut);margin-top:4px;min-height:1.2em}
+</style>
+<section class="band cad" id="caderno" data-tab="caderno">
+  <div class="wrap">
+    <h2 class="hh"><span class="ic3" style="--ic:#18c29c"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg></span>Caderno de estudo</h2>
+    <p class="note" style="max-width:70ch;margin:8px 0 0;font-size:17px">O estudo inteiro, semana por semana, num lugar só. Em cada semana, anote o que entendeu no método E.O.A.O. (Escritura, Observação, Aplicação e Oração), usado em muitos diários de estudo bíblico. Fica salvo e vai junto no PDF; o que ficar em branco sai com linhas para escrever à mão.</p>
+    <div class="top2"><button class="big" id="pdf"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 3h2v9.6l3.3-3.3 1.4 1.4L12 16.4l-5.7-5.7 1.4-1.4 3.3 3.3zM5 19h14v2H5z"/></svg>Baixar o estudo em PDF</button><span id="pdfmsg" aria-live="polite"></span></div>
+    <div id="cad"></div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{color:var(--mut);font-size:14px}
+@media(max-width:820px){footer.band{padding-top:8px}}
+.stop{position:fixed;right:16px;bottom:16px;z-index:9;min-height:52px;padding:0 20px;border-radius:99px;border:0;background:var(--ink);color:var(--bg);font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+@media(max-width:820px){.stop{bottom:calc(80px + env(safe-area-inset-bottom))}.mem .ctl input[type=range]{width:100%}}
+</style>
+<footer class="band"><div class="wrap"><div id="sync" style="font-weight:800;color:var(--ink);margin-bottom:6px">Salvo neste aparelho.</div>Base: Guia de Estudo Teológico, Pneumatologia (Etapas 1 a 5), ampliado em três níveis. Os textos bíblicos são tradução de estudo; confira sempre na sua Bíblia.</div></footer>
+<nav class="tabs" aria-label="Seções"><button class="tab" data-tab-go="hoje" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c3 4 7 7 7 12a7 7 0 0 1-14 0c0-3 2-5 3.5-7 .5 2 1.5 3 2.5 3.5C10.5 7 11.8 4.4 12 2z"/></svg>Hoje</button><button class="tab" data-tab-go="textos"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5c3-.7 6 0 8 2v13c-2-2-5-2.7-8-2zM21 5c-3-.7-6 0-8 2v13c2-2 5-2.7 8-2z"/></svg>Textos</button><button class="tab" data-tab-go="decorar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-1.2 13.4-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4z"/></svg>Decorar</button><button class="tab" data-tab-go="caderno"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h11a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 4v2h8V6zm0 4v2h8v-2zm0 4v2h5v-2z"/></svg>Caderno</button><button class="tab" data-tab-go="vozes"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16v11H8l-4 4zm4 4v2h8V8z"/></svg>Vozes</button></nav>
+<button class="stop" id="stop" hidden>Parar áudio</button>
+
+<script>
+{
+const W=[
+{l:1,t:"Quem é o Espírito: uma Pessoa",s:"O Espírito Santo não é uma força. Ele ensina, guia, ouve e fala.",ch:[["João 14","jo/14"],["João 16","jo/16"]],term:"parakletos (aquele chamado para ficar ao lado) e o pronome ekeinos",book:"Grudem, Teologia Sistemática: capítulo sobre o Espírito Santo",q:["Que verbos de João 14 e 16 só fazem sentido se o Espírito for uma Pessoa?","Como o Pai, o Filho e o Espírito trabalham juntos nesses capítulos?"],task:"Faça uma lista de todos os verbos pessoais aplicados ao Espírito em João 14–16.",
+mem:"Jo 14:26",
+v:[["Jo 14:16–17","Eu vou pedir ao Pai, e ele dará a vocês outro Consolador, para estar com vocês para sempre: o Espírito da verdade. O mundo não pode recebê-lo, porque não o vê nem o conhece. Mas vocês o conhecem, porque ele permanece com vocês e estará em vocês.","jo/14"],["Jo 14:26","Mas o Consolador, o Espírito Santo, que o Pai enviará em meu nome, ensinará a vocês todas as coisas e fará vocês lembrarem de tudo o que eu lhes disse.","jo/14"],["Jo 16:13–14","Quando ele, o Espírito da verdade, vier, guiará vocês a toda a verdade. Ele não falará por conta própria; dirá o que ouvir e anunciará a vocês o que está para vir. Ele me glorificará, porque receberá do que é meu e anunciará a vocês.","jo/16"]],
+why:"Mostra que o Espírito é Pessoa: ele ensina e faz lembrar.",
+vo:[["Reformada e batista","Terceira Pessoa da Trindade","O Espírito é Deus, igual ao Pai e ao Filho, e sua missão é aplicar em nós a obra de Cristo: ele aponta para Jesus (Jo 16:14)."],["Pentecostal e carismática","A mesma confissão, com ênfase na experiência","Concorda com a Trindade e destaca a comunhão pessoal com o Espírito: conversar, ser guiado, sentir sua presença."],["Testemunhas de Jeová","Rejeitada pela igreja histórica","Dizem que o Espírito é uma força ativa, sem personalidade. Resposta: força não ensina, não ouve, não fala e não se entristece (Jo 14:26; 16:13; Ef 4:30).",1]],
+idea:["Ideia para ir mais fundo","Em grego, pneuma (espírito) é palavra neutra. Mesmo assim, em João 16:13–14 o texto usa o pronome masculino ekeinos (ele, aquele) para o Espírito. João escolhe falar dele como de alguém, não de algo."]},
+{l:1,t:"O Espírito é Deus",s:"Os atributos que só Deus tem aparecem no Espírito.",ch:[["Atos 5","at/5"],["1 Coríntios 2","1co/2"],["Salmo 139","sl/139"]],term:"atributos incomunicáveis: onisciência, onipresença, onipotência, eternidade",book:"Berkhof, Teologia Sistemática: doutrina da Trindade",q:["Por que Atos 5:3–4 é um texto decisivo sobre a divindade do Espírito?","Como o significado de parakletos fala do socorro diário ao cristão?"],task:"Monte um quadro com três colunas: atributo divino, texto bíblico, como se aplica ao Espírito.",
+mem:"At 5:3–4",
+v:[["At 5:3–4","Pedro disse: Ananias, por que Satanás encheu o seu coração, para você mentir ao Espírito Santo e ficar com parte do dinheiro do terreno? Enquanto o terreno era seu, não era seu? E, depois de vendido, o dinheiro não estava em seu poder? Como você planejou isso no coração? Você não mentiu a homens, mas a Deus.","at/5"],["1Co 2:10–11","Deus revelou isso a nós por meio do Espírito, pois o Espírito examina tudo, até as profundezas de Deus. Quem conhece os pensamentos de uma pessoa, a não ser o espírito dessa pessoa que está nela? Assim também ninguém conhece os pensamentos de Deus, a não ser o Espírito de Deus.","1co/2"],["Sl 139:7","Para onde eu poderia ir, longe do teu Espírito? Para onde fugiria da tua presença?","sl/139"],["Hb 9:14","Muito mais o sangue de Cristo, que pelo Espírito eterno se ofereceu sem defeito a Deus, purificará a nossa consciência das obras mortas, para servirmos ao Deus vivo.","hb/9"]],
+why:"Mentir ao Espírito Santo é mentir a Deus: prova direta da divindade.",
+vo:[["Credo de Constantinopla (381)","Consenso de quase todas as igrejas","O Credo chama o Espírito de Senhor e doador da vida, que com o Pai e o Filho é adorado e glorificado. Católicos, ortodoxos e protestantes confessam isso."],["Pneumatômacos (século IV)","Rejeitada pela igreja histórica","Negavam que o Espírito fosse Deus; viam-no como criatura superior. Foram condenados em 381. Resposta: At 5:3–4; 1Co 2:10–11; Mt 28:19.",1],["Modalismo e unicismo","Rejeitada pela igreja histórica","Ensinam que Pai, Filho e Espírito são modos de uma só pessoa. Resposta: o Pai envia, o Filho pede, o Espírito vem (Jo 14:16): são três Pessoas que se relacionam.",1]],
+idea:["Ideia para ir mais fundo","Compare a frase de Pedro em At 5:3 (mentir ao Espírito Santo) com a de 5:4 (mentir a Deus). Ele troca um nome pelo outro sem explicar. Para os apóstolos, isso era óbvio."]},
+{l:1,t:"Ruach, Pneuma, Parakletos",s:"As palavras originais abrem o sentido: sopro, vento, vida, alguém ao lado.",ch:[["Gênesis 1","gn/1"],["João 3","jo/3"],["Ezequiel 37","ez/37"]],term:"ruach (Strong 7307), pneuma (4151), parakletos (3875)",book:"Bíblia interlinear + Concordância de Strong",q:["Por que Jesus compara o Espírito ao vento em João 3:8?","O que muda entender parakletos como advogado, e não só como consolador?"],task:"Crie seu próprio glossário dos três termos, com todos os sentidos e três textos para cada.",
+mem:"Jo 3:5–6",
+v:[["Gn 1:2","A terra era sem forma e vazia, havia trevas sobre o abismo, e o Espírito (ruach) de Deus pairava sobre as águas.","gn/1"],["Jo 3:5–6","Jesus respondeu: Eu lhe garanto que ninguém pode entrar no Reino de Deus se não nascer da água e do Espírito. O que nasce da carne é carne, e o que nasce do Espírito é espírito.","jo/3"],["Jo 3:8","O vento (pneuma) sopra onde quer. Você ouve o seu som, mas não sabe de onde vem nem para onde vai. Assim acontece com todo aquele que nasce do Espírito (pneuma).","jo/3"],["Rm 8:9","Vocês não vivem segundo a carne, mas segundo o Espírito, se de fato o Espírito de Deus habita em vocês. E quem não tem o Espírito de Cristo não pertence a ele.","rm/8"]],
+why:"Base para evangelizar: ninguém entra no Reino sem nascer do Espírito.",
+vo:[["Católica e ortodoxa","Água = batismo","Leem 'nascer da água e do Espírito' como o sacramento do batismo, por onde a graça é dada."],["Reformada","Água = purificação prometida","Ligam a Ezequiel 36:25–27: água e Espírito juntos falam de limpeza e coração novo, obra interior de Deus."],["Muitos evangélicos","Duas leituras comuns","Alguns entendem água como nascimento natural e Espírito como o novo nascimento; outros como a Palavra que limpa (Ef 5:26)."]],
+idea:["Ideia para ir mais fundo","Em João 3:8 Jesus faz um jogo de palavras: pneuma é ao mesmo tempo vento e Espírito. Em hebraico acontece o mesmo com ruach. O Espírito é invisível, mas seus efeitos se veem."]},
+{l:1,t:"Os símbolos e a revisão do nível",s:"Fogo, vento, água, óleo, pomba e selo: imagens que explicam o que o Espírito faz.",ch:[["Atos 2","at/2"],["João 7","jo/7"],["Efésios 1","ef/1"]],term:"arrabōn (penhor, garantia) e sphragizō (selar)",book:"Releitura das anotações das semanas 1 a 3",q:["Qual o cumprimento no Novo Testamento de cada símbolo do Antigo?","O que significa o Espírito ser o 'penhor' da nossa herança?"],task:"Prova do nível: explique em voz alta, em 5 minutos e sem anotações, quem é o Espírito Santo.",
+mem:"Ef 1:13–14",
+v:[["Ef 1:13–14","Nele também vocês, quando ouviram a palavra da verdade, o evangelho da sua salvação, e creram, foram selados com o Espírito Santo prometido. Ele é a garantia da nossa herança, até a redenção dos que pertencem a Deus, para louvor da sua glória.","ef/1"],["At 2:2–4","De repente veio do céu um som como de um vento forte, que encheu a casa onde estavam. Apareceram línguas como de fogo, que se separaram e pousaram sobre cada um deles. Todos ficaram cheios do Espírito Santo e começaram a falar em outras línguas, conforme o Espírito lhes dava que falassem.","at/2"],["Jo 7:37–39","No último e mais importante dia da festa, Jesus ficou de pé e disse em alta voz: Se alguém tem sede, venha a mim e beba. Quem crê em mim, como diz a Escritura, do seu interior fluirão rios de água viva. Ele disse isso sobre o Espírito que os que nele cressem iriam receber.","jo/7"],["Mt 3:16","Assim que foi batizado, Jesus saiu da água. Os céus se abriram, e ele viu o Espírito de Deus descendo como pomba e vindo sobre ele.","mt/3"]],
+why:"O Espírito é o selo e a garantia da salvação: segurança para quem crê.",
+vo:[["Leitura cuidadosa (quase todas as tradições)","Símbolo ilustra, não define","Fogo, água e óleo mostram ações do Espírito, mas o Espírito não é nenhuma dessas coisas. Evite alegorizar demais."],["Pentecostal","Fogo e línguas em At 2","Vê o fogo e as línguas de Atos 2 como sinais de um revestimento de poder que Deus ainda dá hoje."],["Reformada","Selo e garantia","Destaca Efésios 1: quem creu foi selado de uma vez, e o Espírito garante que Deus terminará a obra."]],
+idea:["Ideia para ir mais fundo","Arrabōn, a palavra para 'garantia' em Ef 1:14, era usada no comércio para o sinal pago na compra. Hoje em grego moderno a palavra virou anel de noivado: a promessa de que o casamento vem."]},
+{l:2,t:"O Espírito no Antigo Testamento",s:"Antes vinha sobre alguns, para uma tarefa. Os profetas prometem que viria para todos.",ch:[["Números 11","nm/11"],["Ezequiel 36","ez/36"],["Joel 2","jl/2"]],term:"'sobre' (Antigo Testamento) e 'em' (Novo Testamento)",book:"Horton, A Doutrina do Espírito Santo no AT e NT: parte do AT",q:["Qual a diferença entre o Espírito vir 'sobre' alguém e habitar 'em' alguém?","Como Pedro usa Joel 2 em Atos 2:16–21?"],task:"Faça uma linha do tempo: o Espírito na criação, nos juízes, nos reis, nos profetas e na promessa.",
+mem:"Ez 36:26–27",
+v:[["Nm 11:29","Moisés respondeu: Você está com ciúmes por mim? Quem dera todo o povo do Senhor fosse profeta e o Senhor pusesse o seu Espírito sobre eles!","nm/11"],["1Sm 16:13","Samuel pegou o chifre com azeite e ungiu Davi diante dos irmãos. Daquele dia em diante, o Espírito do Senhor veio com poder sobre Davi.","1sm/16"],["Ez 36:26–27","Darei a vocês um coração novo e porei dentro de vocês um espírito novo. Tirarei de vocês o coração de pedra e darei um coração de carne. Porei o meu Espírito dentro de vocês e farei que andem nos meus decretos e obedeçam às minhas leis.","ez/36"],["Jl 2:28–29","Depois disso, derramarei o meu Espírito sobre todas as pessoas. Seus filhos e suas filhas profetizarão, os velhos terão sonhos, os jovens terão visões. Até sobre os servos e as servas derramarei o meu Espírito naqueles dias.","jl/2"]],
+why:"Promessa de transformação: Deus dá coração novo e o Espírito dentro.",
+vo:[["Consenso amplo","Do 'sobre' para o 'em'","No AT o Espírito capacitava pessoas escolhidas (juízes, reis, profetas). A promessa de Ezequiel e Joel é que ele habitaria em todo o povo."],["Pentecostal","Joel cumprido e ainda em curso","Pedro diz que Pentecostes é Joel 2; a promessa é 'para todos os que estão longe' (At 2:39), então continua hoje."],["Reformada","Nova aliança","Ezequiel 36 descreve a regeneração: o Espírito muda o coração, e por isso a pessoa passa a obedecer."]],
+idea:["Ideia para ir mais fundo","O desejo de Moisés em Números 11:29 (todo o povo profeta) é exatamente o que Joel promete e Atos 2 cumpre. Trace essa linha: ela atravessa a Bíblia toda."]},
+{l:2,t:"Lucas e Atos: poder para testemunhar",s:"Em Lucas, o Espírito capacita para a missão, a começar por Jesus.",ch:[["Lucas 4","lc/4"],["Atos 1","at/1"],["Atos 8","at/8"],["Atos 19","at/19"]],term:"pimplēmi (encher) e epi (vir sobre)",book:"Stronstad, A Teologia Carismática de Lucas",q:["Em Atos 8 e 19, o Espírito veio depois da conversão. Isso é padrão ou exceção?","Como Atos 1:8 organiza o livro inteiro?"],task:"Ensaio de 2 páginas: o Pentecostes é um evento único ou um padrão que se repete?",
+mem:"At 1:8",
+v:[["At 1:8","Mas vocês receberão poder quando o Espírito Santo descer sobre vocês, e serão minhas testemunhas em Jerusalém, em toda a Judeia e Samaria, e até os confins da terra.","at/1"],["Lc 4:18","O Espírito do Senhor está sobre mim, porque ele me ungiu para anunciar boas notícias aos pobres. Ele me enviou para proclamar liberdade aos presos e vista aos cegos, para libertar os oprimidos.","lc/4"],["At 8:14–17","Os apóstolos em Jerusalém souberam que Samaria tinha aceitado a palavra de Deus e enviaram Pedro e João. Eles oraram para que os samaritanos recebessem o Espírito Santo, pois ele ainda não tinha descido sobre nenhum deles; só tinham sido batizados em nome do Senhor Jesus. Então impuseram as mãos sobre eles, e eles receberam o Espírito Santo.","at/8"],["At 19:6","Quando Paulo impôs as mãos sobre eles, o Espírito Santo veio sobre eles, e começaram a falar em línguas e a profetizar.","at/19"]],
+why:"Para evangelizar: o poder vem do Espírito, não da nossa capacidade.",
+vo:[["Pentecostal clássica","Padrão de subsequência","Samaria e Éfeso mostram que crer e receber o batismo no Espírito podem ser momentos diferentes; as línguas são a evidência inicial."],["Reformada e batista","Etapas únicas da história","Atos segue At 1:8: judeus, samaritanos, gentios. Cada grupo recebe o Espírito de forma visível uma vez, para mostrar que todos entram na mesma igreja."],["Terceira Onda","Caminho do meio","O Espírito é recebido na conversão, mas há muitos enchimentos de poder depois, com sinais, como em At 4:31."]],
+idea:["Ideia para ir mais fundo","Lucas abre o ministério de Jesus com o Espírito vindo sobre ele (Lc 3–4) e abre a igreja com o Espírito vindo sobre os discípulos (At 1–2). O que Jesus fez, a igreja continua."]},
+{l:2,t:"Paulo: a vida no Espírito",s:"Em Paulo, o Espírito transforma: adoção, santificação, dons e fruto.",ch:[["Romanos 8","rm/8"],["Gálatas 5","gl/5"],["1 Coríntios 12","1co/12"]],term:"'andar no Espírito' e 'enchei-vos' (imperativo presente)",book:"Gordon Fee, Paulo, o Espírito e o Povo de Deus",q:["Como Romanos 8 e Gálatas 5 equilibram os dons com o fruto?","Batismo no Espírito em 1Co 12:13 é o mesmo de Atos 2?"],task:"Compare Lucas e Paulo: que ênfase cada um dá ao Espírito?",
+mem:"Rm 8:16",mt:"O próprio Espírito confirma ao nosso espírito que somos filhos de Deus.",
+v:[["Rm 8:14–16","Todos os que são guiados pelo Espírito de Deus são filhos de Deus. Vocês não receberam um espírito de escravidão para voltar a ter medo, mas o Espírito de adoção, pelo qual clamamos: Aba, Pai! O próprio Espírito confirma ao nosso espírito que somos filhos de Deus.","rm/8"],["Gl 5:16","Por isso digo: vivam pelo Espírito, e de modo nenhum satisfarão os desejos da carne.","gl/5"],["1Co 12:13","Pois todos nós fomos batizados em um só Espírito para formar um só corpo, judeus ou gregos, escravos ou livres; e a todos nós foi dado beber de um só Espírito.","1co/12"],["Ef 5:18","Não se embriaguem com vinho, que leva à libertinagem, mas deixem-se encher pelo Espírito.","ef/5"]],
+why:"Certeza da salvação: o Espírito confirma que somos filhos.",
+vo:[["Reformada e batista","1Co 12:13 = conversão","Todo cristão foi batizado no Espírito ao crer. Depois disso, o mandamento é ser cheio continuamente (Ef 5:18)."],["Pentecostal clássica","Dois batismos diferentes","Em 1Co 12:13 o Espírito batiza a pessoa no corpo de Cristo (conversão). Em Atos, Jesus batiza a pessoa no Espírito (poder). São experiências distintas."],["Quase todas","Enchimento contínuo","Em grego, 'enchei-vos' é ordem no presente contínuo: deixar-se encher sempre, não uma vez só."]],
+idea:["Ideia para ir mais fundo","Gordon Fee mostra que Paulo usa 'Espírito' para falar da presença pessoal de Deus no meio do povo. Para Paulo, o Espírito é a prova de que a nova era já começou."]},
+{l:2,t:"João e a revisão do nível",s:"Em João, o Espírito dá vida, convence o mundo e continua a presença de Jesus.",ch:[["João 16","jo/16"],["João 20","jo/20"],["1 João 4","1jo/4"]],term:"elenchō (convencer, expor, provar culpa)",book:"Releitura das anotações das semanas 5 a 7",q:["O que Jesus quis dizer com 'convém que eu vá'?","João 20:22 é o mesmo evento de Atos 2?"],task:"Prova do nível: escreva 10 perguntas sobre o que estudou, responda sem consultar e corrija com a Bíblia aberta.",
+mem:"Jo 16:8",mt:"Quando ele vier, convencerá o mundo do pecado, da justiça e do juízo.",
+v:[["Jo 16:7–8","Mas eu lhes digo a verdade: é melhor para vocês que eu vá. Se eu não for, o Consolador não virá; mas, se eu for, eu o enviarei. Quando ele vier, convencerá o mundo do pecado, da justiça e do juízo.","jo/16"],["Jo 20:22","Dito isso, soprou sobre eles e disse: Recebam o Espírito Santo.","jo/20"],["1Jo 4:13","Sabemos que permanecemos nele, e ele em nós, porque ele nos deu do seu Espírito.","1jo/4"]],
+why:"Quem convence do pecado é o Espírito, não o pregador: alívio para quem evangeliza.",
+vo:[["Pentecostal","Dois momentos","Em Jo 20:22 os discípulos são regenerados; em At 2, revestidos de poder. Usam isso como exemplo de experiência posterior à salvação."],["Muitos reformados","Gesto profético","O sopro de Jo 20:22 anuncia e antecipa Pentecostes, que viria cinquenta dias depois; o Espírito é dado de fato em At 2."],["Outros estudiosos","Pentecostes de João","João conta a vinda do Espírito do seu jeito, ligada à ressurreição, sem a preocupação de Lucas com a ordem dos fatos."]],
+idea:["Ideia para ir mais fundo","O verbo 'soprou' (enephysēsen) em João 20:22 é o mesmo da tradução grega de Gênesis 2:7, quando Deus soprou vida em Adão. João sugere uma nova criação."]},
+{l:3,t:"História I: os Pais da Igreja",s:"Como a igreja chegou a confessar o Espírito como Deus, e por que Oriente e Ocidente se dividiram.",ch:[["Mateus 28","mt/28"],["João 15","jo/15"]],term:"homoousios (mesma essência) e filioque (e do Filho)",book:"Basílio de Cesareia, Tratado sobre o Espírito Santo; Credo Niceno-Constantinopolitano",q:["Por que o Concílio de 381 precisou falar do Espírito?","O que é a controvérsia do filioque e por que ela importou?"],task:"Resumo de 1 página sobre o Concílio de 381 e a controvérsia do filioque.",
+mem:"Mt 28:19",
+v:[["Mt 28:19","Portanto, vão e façam discípulos de todas as nações, batizando-os em nome do Pai, do Filho e do Espírito Santo.","mt/28"],["Jo 15:26","Quando vier o Consolador, que eu enviarei a vocês da parte do Pai, o Espírito da verdade que procede do Pai, ele testemunhará a meu respeito.","jo/15"],["2Co 13:13","A graça do Senhor Jesus Cristo, o amor de Deus e a comunhão do Espírito Santo estejam com todos vocês.","2co/13"]],
+why:"Um só nome (não 'nomes') para Pai, Filho e Espírito: a Trindade.",
+vo:[["Ocidente (católicos e protestantes)","Procede do Pai e do Filho","Seguindo Agostinho, o Ocidente acrescentou 'e do Filho' (filioque) ao Credo; Jesus também envia o Espírito (Jo 15:26; 16:7)."],["Ortodoxa Oriental","Procede só do Pai","O Oriente mantém o Credo original de 381 e lê Jo 15:26 ao pé da letra. A disputa foi um dos motivos da divisão de 1054."],["Basílio (século IV)","Adorado com o Pai e o Filho","Defendeu que o Espírito recebe a mesma honra que o Pai e o Filho, usando a própria liturgia e Mt 28:19 como prova."]],
+idea:["Ideia para ir mais fundo","Note que Mt 28:19 diz 'em nome', no singular, e depois cita três. Os Pais usavam isso para mostrar um só Deus em três Pessoas."]},
+{l:3,t:"História II: Reforma, puritanos e pentecostalismo",s:"Do testemunho interno de Calvino à Rua Azusa.",ch:[["1 Coríntios 2","1co/2"],["Efésios 4","ef/4"]],term:"testimonium internum (testemunho interno do Espírito)",book:"Sinclair Ferguson, O Espírito Santo",q:["O que Calvino queria dizer com o testemunho interno do Espírito?","Como o movimento de santidade abriu caminho para o pentecostalismo?"],task:"Amplie a tabela das tradições (Etapa 4 do guia) com uma coluna de origem histórica.",
+mem:"1Co 2:14",mt:"A pessoa sem o Espírito não aceita as coisas do Espírito de Deus, porque lhe parecem loucura; não consegue entendê-las, porque elas são discernidas espiritualmente.",
+v:[["1Co 2:12–14","Não recebemos o espírito do mundo, mas o Espírito que vem de Deus, para entendermos o que Deus nos deu de graça. Falamos disso com palavras ensinadas pelo Espírito, e não pela sabedoria humana. A pessoa sem o Espírito não aceita as coisas do Espírito de Deus, porque lhe parecem loucura; não consegue entendê-las, porque elas são discernidas espiritualmente.","1co/2"],["Ef 4:30","Não entristeçam o Espírito Santo de Deus, com o qual vocês foram selados para o dia da redenção.","ef/4"]],
+why:"Só o Espírito abre o entendimento: por isso se ora antes de pregar.",
+vo:[["Reforma (século XVI)","Espírito e Palavra juntos","Calvino ensinou que o Espírito convence o coração de que a Escritura é de Deus. Sem ele, a Bíblia não é entendida."],["Wesley e o movimento de santidade","Segunda bênção","Uma experiência depois da conversão que leva a uma vida santa. Essa ideia de segunda experiência preparou o pentecostalismo."],["Rua Azusa (1906) e renovação","Línguas e dons para hoje","Em Los Angeles, o avivamento liderado por William Seymour espalhou o pentecostalismo; nos anos 1960 a renovação carismática chegou a igrejas históricas e à Igreja Católica."]],
+idea:["Ideia para ir mais fundo","A Assembleia de Deus chegou ao Brasil em 1911, por Belém do Pará, com Daniel Berg e Gunnar Vingren. Vale ler essa história: o Brasil é hoje um dos maiores países pentecostais do mundo."]},
+{l:3,t:"Debates atuais",s:"Cessacionismo ou continuísmo? Batismo na conversão ou depois? Línguas para todos?",ch:[["1 Coríntios 12","1co/12"],["1 Coríntios 13","1co/13"],["1 Coríntios 14","1co/14"]],term:"to teleion (o que é perfeito) em 1Co 13:10",book:"D. A. Carson, A Manifestação do Espírito",q:["O que é 'o que é perfeito' de 1Co 13:10?","Qual o equilíbrio de Paulo em 1Co 14:39–40?"],task:"Ensaio: apresente com justiça os dois lados (cessacionismo e continuísmo; batismo na conversão ou depois) e depois a sua posição.",
+mem:"1Co 12:7",mt:"A cada um é dada a manifestação do Espírito, visando o bem de todos.",
+v:[["1Co 12:7–11","A cada um é dada a manifestação do Espírito, visando o bem de todos. A um o Espírito dá palavra de sabedoria; a outro, palavra de conhecimento; a outro, fé; a outro, dons de cura; a outro, poder para milagres; a outro, profecia; a outro, discernimento de espíritos; a outro, variedade de línguas; e a outro, interpretação de línguas. Tudo isso é obra de um só e o mesmo Espírito, que distribui a cada um como quer.","1co/12"],["1Co 13:8–10","O amor nunca acaba. As profecias passarão, as línguas cessarão, o conhecimento passará. Pois conhecemos em parte e profetizamos em parte; quando vier o que é perfeito, o que é em parte acabará.","1co/13"],["1Co 14:39–40","Portanto, meus irmãos, busquem com dedicação o profetizar e não proíbam o falar em línguas. Mas tudo seja feito com decência e ordem.","1co/14"],["Ef 2:20","Vocês foram edificados sobre o fundamento dos apóstolos e profetas, tendo o próprio Cristo Jesus como pedra angular.","ef/2"]],
+why:"Os dons existem para servir a igreja, não para exibir a pessoa.",
+vo:[["Cessacionista","Dons de sinais cessaram","Os dons de revelação e sinais confirmaram os apóstolos, que são o fundamento (Ef 2:20). Fechado o fundamento, cessaram. Defensor clássico: B. B. Warfield."],["Continuísta","Todos os dons valem hoje","'O que é perfeito' é a volta de Cristo, que ainda não veio; até lá os dons continuam (1Co 13:10–12). Defensores: Grudem, Fee, pentecostais e carismáticos."],["Aberto, mas cauteloso","Posição intermediária","Não nega que Deus aja com dons hoje, mas pede critério bíblico, ordem no culto e cuidado com exageros (1Co 14:40)."]],
+idea:["Ideia para ir mais fundo","1 Coríntios 13, o capítulo do amor, fica no meio dos capítulos sobre dons (12 e 14). Paulo coloca de propósito: dom sem amor não vale nada."]},
+{l:3,t:"Síntese final e pregação",s:"Juntar tudo: a obra do Espírito do começo ao fim da salvação.",ch:[["Gálatas 5","gl/5"],["1 Coríntios 6","1co/6"],["Tito 3","tt/3"]],term:"ordo salutis (a ordem da salvação)",book:"Releitura de todo o caderno",q:["Qual a ordem da obra do Espírito na salvação de uma pessoa?","Qual texto você escolheria para pregar sobre o Espírito, e por quê?"],task:"Trabalho de conclusão (8 a 10 páginas): O Espírito Santo na obra da redenção. Mais o esboço da pregação: tema, texto base e 3 tópicos.",
+mem:"Gl 5:22–23",
+v:[["Gl 5:22–23","Mas o fruto do Espírito é amor, alegria, paz, paciência, amabilidade, bondade, fidelidade, mansidão e domínio próprio. Contra essas coisas não existe lei.","gl/5"],["1Co 6:19","Vocês não sabem que o corpo de vocês é santuário do Espírito Santo, que habita em vocês e que vocês receberam de Deus? Vocês não pertencem a si mesmos.","1co/6"],["Tt 3:5","Ele nos salvou, não por obras de justiça que tivéssemos feito, mas por sua misericórdia, por meio do lavar da regeneração e da renovação feita pelo Espírito Santo.","tt/3"]],
+why:"O fruto é o caráter de Cristo formado em nós.",
+vo:[["Ponto de convergência","O que todas as tradições cristãs afirmam","O Espírito convence (Jo 16:8), regenera (Jo 3:5; Tt 3:5), habita e sela (1Co 6:19; Ef 1:13), capacita (At 1:8) e santifica (Gl 5:22)."],["Sugestão de esboço","Tema: Quem é o Espírito que habita em você","Texto: João 14:16–26. 1) Ele é Pessoa: não um quê, mas um quem. 2) Ele é Deus: o Pai envia em nome do Filho. 3) Ele está com você: ensina, lembra e consola."],["Para evangelizar","Três versículos de bolso","Jo 16:8 (é ele quem convence), Jo 3:5 (é preciso nascer de novo) e Ef 1:13–14 (quem crê é selado). Você já decorou os três."]],
+idea:["Ideia para ir mais fundo","Releia o primeiro versículo que você decorou (Jo 14:26). Jesus prometeu que o Espírito faria lembrar. Peça isso antes de pregar: o que você decorou ele traz à memória na hora certa."]}
+];
+const LV={1:["Fundamentos","var(--c1)"],2:["Intermediário","var(--c2)"],3:["Avançado","var(--c3)"]};
+const ICO={
+pessoa:'<circle cx="32" cy="20" r="10" fill="currentColor"/><path d="M12 56c2-14 10-20 20-20s18 6 20 20z" fill="currentColor"/>',
+coroa:'<path d="M8 48l4-28 12 12 8-18 8 18 12-12 4 28z" fill="currentColor"/><rect x="8" y="50" width="48" height="6" rx="2" fill="currentColor"/>',
+vento:'<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M6 22h34a8 8 0 1 0-8-8"/><path d="M6 34h46a8 8 0 1 1-8 8"/><path d="M6 46h22"/></g>',
+chama:'<path d="M32 4c8 12 18 20 18 34a18 18 0 0 1-36 0c0-10 6-16 10-22 1 6 4 10 8 11-2-10 0-17 0-23z" fill="currentColor"/>',
+rolo:'<rect x="12" y="10" width="40" height="44" rx="6" fill="currentColor"/><g stroke="#fff" stroke-width="3" opacity=".7"><path d="M20 22h24M20 30h24M20 38h16"/></g>',
+voz:'<path d="M8 26v12h10l18 12V14L18 26z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M44 24a10 10 0 0 1 0 16"/><path d="M50 18a18 18 0 0 1 0 28"/></g>',
+fruto:'<circle cx="24" cy="38" r="13" fill="currentColor"/><circle cx="40" cy="38" r="13" fill="currentColor"/><circle cx="32" cy="24" r="13" fill="currentColor"/><path d="M32 4c0 6 2 8 8 8" stroke="currentColor" stroke-width="4" fill="none"/>',
+gota:'<path d="M32 6c10 16 20 26 20 38a20 20 0 0 1-40 0C12 32 22 22 32 6z" fill="currentColor"/>',
+coluna:'<path d="M6 20L32 6l26 14z" fill="currentColor"/><g fill="currentColor"><rect x="12" y="24" width="7" height="24"/><rect x="28.5" y="24" width="7" height="24"/><rect x="45" y="24" width="7" height="24"/><rect x="6" y="50" width="52" height="7" rx="2"/></g>',
+livro:'<path d="M6 12c10-2 18 0 24 6v36c-6-6-14-8-24-6zM58 12c-10-2-18 0-24 6v36c6-6 14-8 24-6z" fill="currentColor"/>',
+dons:'<rect x="8" y="26" width="48" height="30" rx="4" fill="currentColor"/><rect x="4" y="18" width="56" height="10" rx="3" fill="currentColor"/><path d="M32 18c-4-10-16-12-16-4s12 4 16 4c4 0 16 4 16-4s-12-6-16 4z" fill="none" stroke="currentColor" stroke-width="4"/>',
+pomba:'<path d="M4 36c8-16 28-22 42-14 6-8 14-8 18-4-8 2-12 6-14 14-4 16-26 22-46 14l-8 6 2-10c0-2 4-4 6-6z" fill="currentColor"/>'};
+const WI=["pessoa","coroa","vento","chama","rolo","voz","fruto","gota","coluna","livro","dons","pomba"];
+const TC=s=>/rejeitada/i.test(s)?"#d6336c":/pentecostal|carism|terceira|continu|rua azusa/i.test(s)?"#ff8a1f":/reformad|batista|cessacion|reforma/i.test(s)?"#1f3fbf":/catól|ortodox|basílio|ocidente|credo/i.test(s)?"#7048e8":"#0fb39a";
+const DAYS=["Seg","Ter","Qua","Qui","Sex","Sáb"];const DI=["book","search","library","help","pen","repeat"];const UI=i=>`<svg class="i" aria-hidden="true"><use href="#i-${i}"/></svg>`;
+const K="estudo-es-v1";let S={done:{},mem:{},own:{},notes:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+let db=null,ref=null,ready=false,tm=null;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+ if(ready&&ref){clearTimeout(tm);tm=setTimeout(()=>{ref.set({done:S.done,mem:S.mem,own:S.own,notes:S.notes,at:Date.now()}).then(()=>{document.getElementById("sync").textContent="Salvo na sua conta."}).catch(()=>{document.getElementById("sync").textContent="Não consegui salvar na conta agora; está salvo neste aparelho."})},700)}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const link=p=>"https://www.bibliaonline.com.br/arc/"+p;
+let wi=0,di=0,mode="ler",hide=40;
+const txt=(w,r)=>S.own[r]||(W[w].v.find(v=>v[0]===r)||[,""])[1];
+const memText=w=>S.own[W[w].mem]||W[w].mt||txt(w,W[w].mem);
+function plan(w){const x=W[w];return [
+ ["Leitura bíblica","45 min",["Ore pedindo discernimento.","Leia os capítulos inteiros: "+x.ch.map(c=>c[0]).join(", ")+".","Marque tudo o que fala do Espírito."]],
+ ["Exegese","45 min",["Estude o termo da semana: "+x.term+".","Use a interlinear e a Strong.","Anote o contexto: quem fala, para quem e por quê."]],
+ ["Leitura teológica","45 min",["Livro: "+x.book+".","Fichamento: ideia principal, 3 argumentos e 1 dúvida sua."]],
+ ["Investigação","45 min",x.q.concat(["Procure 2 outros textos que confirmem ou tensionem."])],
+ ["Produção escrita","60 min",[x.task]],
+ ["Revisão","30 min",["Explique o tema em voz alta em 5 minutos.","Treine o versículo da semana até o passo 4.","Revise todos os versículos anteriores."]]]}
+/* audio */
+let tts=null,speaking=false;const stopB=document.getElementById("stop");
+function setSp(on){speaking=on;stopB.hidden=!on}
+async function say(text){try{if(!tts&&window.claude&&claude.use){tts=await claude.use("tts");if(tts)tts.onState(s=>setSp(s.state==="speaking"||s.state==="paused"))}}catch(e){}
+ if(tts){try{setSp(true);await tts.speak(text,{language:"pt-BR"})}catch(e){setSp(false)}return}
+ if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="pt-BR";u.onend=u.onerror=()=>setSp(false);setSp(true);speechSynthesis.speak(u)}}
+function hush(){try{tts&&tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}setSp(false)}
+function renderTop(){document.getElementById("weeks").innerHTML=W.map((w,i)=>{const n=DAYS.filter((d,j)=>S.done[i+"-"+j]).length;return `<button class="wk" data-w="${i}" aria-current="${i===wi}" style="--wc:${LV[w.l][1]}">${n===6?'<span class="ok">✓</span>':""}<small>Semana</small><b>${i+1}</b><small>${LV[w.l][0]}</small></button>`}).join("");
+ const tot=Object.values(S.done).filter(Boolean).length,p=Math.round(tot/72*100);
+ document.getElementById("pct").textContent=p+"%";document.getElementById("pbar").style.width=p+"%";
+ document.getElementById("memn").textContent=Object.values(S.mem).filter(Boolean).length;document.getElementById("seq").textContent=tot}
+function renderMain(){const w=W[wi],l=LV[w.l];document.documentElement.style.setProperty("--lc",l[1]);
+ document.getElementById("lvl").textContent="Nível "+w.l+" · "+l[0]+" · Semana "+(wi+1);
+ document.getElementById("wtitle").textContent=w.t;document.getElementById("wsum").textContent=w.s;
+ document.getElementById("wico").innerHTML=ICO[WI[wi]];
+ document.getElementById("days").innerHTML=DAYS.map((d,j)=>`<button class="day${S.done[wi+"-"+j]?" ok":""}" role="tab" data-d="${j}" aria-current="${j===di}">${UI(DI[j])}${d}<small>${plan(wi)[j][0].split(" ")[0]}</small></button>`).join("");
+ const p=plan(wi)[di],key=wi+"-"+di;
+ document.getElementById("task").innerHTML=`<span class="ic3 tk" style="--ic:var(--lc)">${UI(DI[di])}</span><div class="t">${esc(p[0])}</div><div class="m">${esc(DAYS[di])} · ${esc(p[1])}</div><ul>${p[2].map(s=>`<li>${esc(s)}</li>`).join("")}</ul><div class="row2"><label class="chk"><input type="checkbox" id="dk" ${S.done[key]?"checked":""}> Fiz o estudo de hoje</label><button class="btn" data-say="task">${UI("mic")}Ouvir o roteiro</button></div>`;
+ document.getElementById("mref").textContent=w.mem;document.getElementById("mtext").textContent=memText(wi);document.getElementById("mwhy").textContent=w.why;
+ document.getElementById("verses").innerHTML=w.v.map((v,i)=>`<article class="v" style="--vc:${l[1]}"><div class="r"><span class="ic3 sm" style="--ic:${l[1]}">${UI("book")}</span>${esc(v[0])}${S.own[v[0]]?' <span class="note">· sua Bíblia</span>':""}</div><p>${esc(txt(wi,v[0]))}</p><div class="edit" id="ed${i}" hidden><textarea aria-label="Texto da sua Bíblia para ${esc(v[0])}">${esc(txt(wi,v[0]))}</textarea><div class="acts"><button class="btn pri" data-sv="${i}">Salvar</button><button class="btn" data-rs="${i}">Voltar ao texto de estudo</button></div></div><div class="acts"><button class="btn say" data-say="v${i}">${UI("mic")}Ouvir</button><a class="btn" href="${link(v[2])}" target="_blank" rel="noopener">${UI("ext")}Capítulo inteiro</a><button class="btn" data-ed="${i}">${UI("pen")}Usar minha Bíblia</button></div></article>`).join("");
+ document.getElementById("voices").innerHTML=w.vo.map(o=>`<article class="vc" style="--tc:${TC(o[0]+" "+o[1])}"><span class="ic3" style="--ic:var(--tc)">${UI(/rejeitada/i.test(o[1])?"help":"chat")}</span><span class="who">${esc(o[1])}</span><h3>${esc(o[0])}</h3><p>${esc(o[2])}</p></article>`).join("");
+ document.getElementById("idea").innerHTML=`<b>${esc(w.idea[0])}</b>${esc(w.idea[1])}`;
+ renderMem();renderTop();renderCad()}
+const words=s=>s.split(/\s+/).filter(Boolean);
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean);
+function renderMem(){const t=memText(wi),ws=words(t),st=document.getElementById("stage"),ct=document.getElementById("ctl");
+ document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mode));
+ const head=`<div style="font:800 15px 'Plus Jakarta Sans',sans-serif;color:var(--flame);margin-bottom:6px">${esc(W[wi].mem)}</div>`;
+ if(mode==="ler"){st.innerHTML=head+esc(t);ct.innerHTML=`<button class="btn pri" data-say="mem">${UI("mic")}Ouvir</button><button class="btn" id="mown">Usar o texto da minha Bíblia</button><div id="mownb" class="edit" hidden style="width:100%"><textarea id="mownt" aria-label="Texto da sua Bíblia">${esc(t)}</textarea><div class="acts"><button class="btn pri" id="mowns">Salvar</button><button class="btn" id="mownr">Voltar ao texto de estudo</button></div></div>`}
+ else if(mode==="esconder"){st.innerHTML=head+ws.map((x,i)=>((i*7+3)%10)<hide/10?`<span class="gap" tabindex="0" title="Toque para ver">${esc(x)}</span>`:esc(x)).join(" ");
+  ct.innerHTML=`<label style="font-weight:800">Esconder <input type="range" id="hr" min="10" max="100" step="10" value="${hide}"> ${hide}%</label><span class="note">Toque numa lacuna para conferir.</span>`}
+ else if(mode==="letras"){st.innerHTML=head+ws.map(x=>{const m=x.match(/^([^\wÀ-ÿ]*)([\wÀ-ÿ])([\wÀ-ÿ-]*)(.*)$/);return m?esc(m[1]+m[2]+"_".repeat(Math.min(m[3].length,6))+m[4]):esc(x)}).join(" ");ct.innerHTML=`<span class="note">Diga o versículo inteiro olhando só as primeiras letras.</span>`}
+ else{st.innerHTML=head+`<textarea id="ans" placeholder="Escreva o versículo de memória e toque em Conferir"></textarea>`;ct.innerHTML=`<button class="btn pri" id="chkb">${UI("check")}Conferir</button><span id="res" style="font-weight:800"></span>`}
+ document.getElementById("memlist").innerHTML=W.map((w,i)=>`<button class="mchip${S.mem[i]?" ok":""}" data-mw="${i}" aria-pressed="${!!S.mem[i]}">${S.mem[i]?"✓ ":""}${esc(w.mem)}</button>`).join("")+`<button class="btn pri" id="mk">${S.mem[wi]?"Desmarcar":"Marcar"} ${esc(W[wi].mem)} como decorado</button>`}
+function check(){const a=norm(document.getElementById("ans").value),r=words(memText(wi)),rn=r.map(x=>norm(x).join(""));let hit=0;const pool=a.slice();
+ const out=r.map((x,i)=>{const k=pool.indexOf(rn[i]);if(rn[i]&&k>-1){pool.splice(k,1);hit++;return esc(x)}return `<span class="miss">${esc(x)}</span>`});
+ const p=Math.round(hit/Math.max(1,rn.filter(Boolean).length)*100);
+ document.getElementById("res").textContent=p+"% certo. "+(p>=90?"Pode marcar como decorado.":"Treine as palavras em destaque.");
+ document.getElementById("stage").insertAdjacentHTML("beforeend",`<div style="margin-top:12px;font-size:18px">${out.join(" ")}</div>`)}
+function sayWhat(k){const w=W[wi];if(k==="mem")return w.mem.replace("Jo ","João ")+". "+memText(wi);if(k==="task"){const p=plan(wi)[di];return p[0]+". "+p[2].join(" ")}const v=w.v[+k.slice(1)];return v[0]+". "+txt(wi,v[0])}
+function go(){const m=location.hash.match(/^#semana-(\d+)$/);if(m){const n=+m[1]-1;if(n>=0&&n<12)wi=n}renderMain()}
+const TK="estudo-es-aba";let tab="hoje";try{tab=sessionStorage.getItem(TK)||"hoje"}catch(e){}
+const phone=matchMedia("(max-width:820px)");
+function showTab(n,top){tab=n;try{sessionStorage.setItem(TK,n)}catch(e){}
+ document.querySelectorAll("[data-tab]").forEach(el=>el.classList.toggle("on",el.dataset.tab===n));
+ document.querySelectorAll(".tab").forEach(b=>{if(b.dataset.tabGo===n)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ if(top&&phone.matches)window.scrollTo(0,0)}
+function wkIntoView(){const b=document.querySelector('.wk[aria-current="true"]');if(b&&b.parentNode.scrollTo)b.parentNode.scrollTo({left:b.offsetLeft-b.parentNode.clientWidth/2+b.offsetWidth/2})}
+document.addEventListener("click",e=>{const a=e.target.closest('a[href="#decorar"]');if(a&&phone.matches){e.preventDefault();showTab("decorar",true)}});
+document.addEventListener("click",e=>{const t=e.target.closest("button,.gap");if(!t)return;
+ if(t.dataset.tabGo){showTab(t.dataset.tabGo,true);return}
+ if(t.id==="pdf"){getPdf();return}
+ if(t.dataset.w){wi=+t.dataset.w;di=0;history.replaceState(null,"","#semana-"+(wi+1));renderMain()}
+ else if(t.dataset.d){di=+t.dataset.d;renderMain()}
+ else if(t.dataset.say){say(sayWhat(t.dataset.say))}
+ else if(t.id==="stop")hush();
+ else if(t.dataset.m){mode=t.dataset.m;renderMem()}
+ else if(t.classList.contains("gap"))t.classList.toggle("show");
+ else if(t.id==="chkb")check();
+ else if(t.id==="mown"){const b=document.getElementById("mownb");b.hidden=!b.hidden}
+ else if(t.id==="mowns"){const v=document.getElementById("mownt").value.trim();if(v)S.own[W[wi].mem]=v;save();renderMain()}
+ else if(t.id==="mownr"){delete S.own[W[wi].mem];save();renderMain()}
+ else if(t.id==="mk"){S.mem[wi]=!S.mem[wi];save();renderMem();renderTop()}
+ else if(t.dataset.mw){wi=+t.dataset.mw;history.replaceState(null,"","#semana-"+(wi+1));renderMain();wkIntoView();if(phone.matches)showTab("decorar");document.getElementById("decorar").scrollIntoView({behavior:"smooth"})}
+ else if(t.dataset.ed){const el=document.getElementById("ed"+t.dataset.ed);el.hidden=!el.hidden}
+ else if(t.dataset.sv){const i=+t.dataset.sv,v=W[wi].v[i],val=document.querySelector("#ed"+i+" textarea").value.trim();if(val)S.own[v[0]]=val;save();renderMain()}
+ else if(t.dataset.rs){delete S.own[W[wi].v[+t.dataset.rs][0]];save();renderMain()}});
+document.addEventListener("keydown",e=>{if(e.target.classList&&e.target.classList.contains("gap")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.target.classList.toggle("show")}});
+document.addEventListener("change",e=>{if(e.target.id==="dk"){S.done[wi+"-"+di]=e.target.checked;save();renderMain()}});
+document.addEventListener("input",e=>{if(e.target.id==="hr"){hide=+e.target.value;renderMem()}});
+window.addEventListener("hashchange",go);
+
+function renderCad(){const box=document.getElementById("cad");if(!box)return;const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.note!=null)return;
+ const open=new Set([...box.querySelectorAll("details[open]")].map(d=>+d.dataset.cw));if(!box.children.length)open.add(wi);
+ box.innerHTML=W.map((w,i)=>{const l=LV[w.l],n=DAYS.filter((d,j)=>S.done[i+"-"+j]).length,pl=plan(i);
+  return `<details class="cw" data-cw="${i}" style="--wc:${l[1]}"${open.has(i)?" open":""}><summary><span class="n">${i+1}</span><b>${esc(w.t)}</b><small>Nível ${w.l} · ${esc(l[0])} · ${n} de 6 dias${S.mem[i]?" · versículo decorado":""}${hasNote(i)?" · com anotações":""}</small><svg class="ar" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 9l5 5 5-5z"/></svg></summary><div class="bd">
+  <p style="margin-top:12px">${esc(w.s)}</p>
+  <h4>Para ler</h4><p>${w.ch.map(c=>`<a href="${link(c[1])}" target="_blank" rel="noopener">${esc(c[0])}</a>`).join(", ")}</p>
+  <h4>Versículo para decorar · ${esc(w.mem)}</h4><div class="mv">${esc(memText(i))}</div><p class="note">${esc(w.why)}</p>
+  <h4>Roteiro da semana</h4><ol>${pl.map((p,j)=>`<li><b>${DAYS[j]} · ${esc(p[0])}</b> (${esc(p[1])})${S.done[i+"-"+j]?" ✓":""}: ${p[2].map(esc).join(" ")}</li>`).join("")}</ol>
+  <h4>Textos</h4>${w.v.map(v=>`<p class="sc"><b>${esc(v[0])}</b> ${esc(txt(i,v[0]))}</p>`).join("")}
+  <h4>O que dizem</h4>${w.vo.map(o=>`<p><b>${esc(o[0])}</b> (${esc(o[1])}): ${esc(o[2])}</p>`).join("")}
+  <h4>${esc(w.idea[0])}</h4><p>${esc(w.idea[1])}</p>
+  <div class="nt"><b class="nh">Minhas anotações</b><p class="note" style="margin:2px 0 0">Método E.O.A.O.: Escritura, Observação, Aplicação e Oração.</p>${NF.map(f=>`<label for="nt${i}${f[0]}">${f[1]}</label><textarea id="nt${i}${f[0]}" data-note="${i}" data-f="${f[0]}" placeholder="${esc(f[2])}">${esc((S.notes[i]||{})[f[0]]||"")}</textarea>`).join("")}<div class="st" id="nst${i}"></div></div>
+ </div></details>`}).join("")}
+const NF=[["e","Escritura","Qual versículo mais falou com você? Copie aqui."],["o","Observação: o que eu entendi","Com suas palavras: o que o texto ensina sobre o Espírito Santo?"],["a","Aplicação","O que muda na sua vida esta semana?"],["p","Oração","Escreva uma oração curta sobre o que aprendeu."]];
+const hasNote=i=>{const n=S.notes[i];return n&&NF.some(f=>(n[f[0]]||"").trim())};
+let ntm=null;document.addEventListener("input",e=>{const i=e.target.dataset&&e.target.dataset.note;if(i==null)return;const f=e.target.dataset.f,n=S.notes[i]=Object.assign({},S.notes[i]);n[f]=e.target.value;if(!hasNote(i))delete S.notes[i];
+ const st=document.getElementById("nst"+i);st.textContent="Salvando…";clearTimeout(ntm);ntm=setTimeout(()=>{save();st.textContent="Salvo."},600)});
+document.addEventListener("focusout",e=>{if(e.target.dataset&&e.target.dataset.note!=null){save();setTimeout(renderCad,0)}});
+let jsp=null;const loadPdf=()=>jsp||(jsp=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";sc.onload=()=>ok(window.jspdf.jsPDF);sc.onerror=()=>{jsp=null;no(new Error("net"))};document.head.appendChild(sc)}));
+const pt=s=>String(s).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x09\x0a\x0d\x20-\x7e -ÿ–—…•]/g,"");
+function buildPdf(J){const d=new J({unit:"mm",format:"a4"}),M=18,PW=210-2*M,PH=297;let y=M;
+ const hex=c=>{const m=/#(..)(..)(..)/.exec(c);return m?[1,2,3].map(k=>parseInt(m[k],16)):[26,27,46]};
+ const LC={1:"#0b8f7b",2:"#d9700f",3:"#c22f66"};
+ const brk=h=>{if(y+h>PH-M){d.addPage();y=M}};
+ const W2=(t,o={})=>{const sz=o.size||11,lh=sz*.42*(o.lh||1.35);d.setFont(o.font||"helvetica",o.bold?"bold":(o.it?"italic":"normal"));d.setFontSize(sz);d.setTextColor(...hex(o.color||"#1a1b2e"));
+  const lines=d.splitTextToSize(pt(t),PW-(o.ind||0));for(const ln of lines){brk(lh);d.text(ln,M+(o.ind||0),y+sz*.35);y+=lh}y+=o.gap!=null?o.gap:1.5};
+ d.setFillColor(31,63,191);d.rect(0,0,210,297,"F");d.setTextColor(255,255,255);d.setFont("times","bold");d.setFontSize(34);d.text("O Espírito Santo",M,90);
+ d.setTextColor(255,197,61);d.setFontSize(22);d.text("uma semana de cada vez",M,104);d.setTextColor(219,227,255);d.setFont("helvetica","normal");d.setFontSize(12);
+ d.text(d.splitTextToSize("Caderno de estudo completo: 12 semanas, três níveis. Roteiro diário, textos, versículos para decorar, o que dizem as tradições e as minhas anotações.",PW),M,120);
+ const tot=Object.values(S.done).filter(Boolean).length;d.text(`Progresso: ${Math.round(tot/72*100)}% · ${Object.values(S.mem).filter(Boolean).length} de 12 versículos decorados`,M,145);
+ d.text(pt("Gerado em "+new Date().toLocaleDateString("pt-BR")),M,152);
+ W.forEach((w,i)=>{d.addPage();y=M;const c=LC[w.l];d.setFillColor(...hex(c));d.rect(0,0,210,8,"F");
+  W2(`Semana ${i+1} · Nível ${w.l} · ${LV[w.l][0]}`,{size:10,bold:true,color:c,gap:1});W2(w.t,{size:20,bold:true,font:"times",lh:1.15,gap:2});W2(w.s,{size:11.5,color:"#5d6078",gap:4});
+  const H=t=>{y+=2;W2(t,{size:12.5,bold:true,color:c,gap:1})};
+  H("Para ler");W2(w.ch.map(x=>x[0]).join(", "));
+  H("Versículo para decorar · "+w.mem);W2(memText(i),{font:"times",size:13,it:true});W2(w.why,{size:10,color:"#5d6078"});
+  H("Termo da semana");W2(w.term);H("Leitura teológica");W2(w.book);
+  H("Roteiro da semana");plan(i).forEach((p,j)=>{W2(`${DAYS[j]} · ${p[0]} (${p[1]})${S.done[i+"-"+j]?"  [feito]":""}`,{bold:true,size:10.5,gap:.5});p[2].forEach(x=>W2("•  "+x,{size:10.5,ind:4,gap:.5}));y+=1});
+  H("Textos");w.v.forEach(v=>{W2(v[0],{bold:true,size:10.5,gap:.5});W2(txt(i,v[0]),{font:"times",size:11.5,gap:2})});
+  H("O que dizem");w.vo.forEach(o=>{W2(o[0]+" · "+o[1],{bold:true,size:10.5,gap:.5});W2(o[2],{size:10.5,gap:2})});
+  H(w.idea[0]);W2(w.idea[1]);
+  H("Minhas anotações");const nt=S.notes[i]||{};NF.forEach(f=>{W2(f[1],{bold:true,size:10.5,gap:.5});const v=(nt[f[0]]||"").trim();if(v)W2(v,{font:"times",size:12,gap:2.5});else{d.setDrawColor(200,200,210);for(let k=0;k<3;k++){brk(9);y+=8;d.line(M,y,M+PW,y)}y+=3}})});
+ const n=d.getNumberOfPages();for(let p=2;p<=n;p++){d.setPage(p);d.setFont("helvetica","normal");d.setFontSize(9);d.setTextColor(140,140,160);d.text(`Estudo: Espírito Santo · ${p-1}`,105,PH-8,{align:"center"})}
+ return d}
+async function getPdf(){const b=document.getElementById("pdf"),m=document.getElementById("pdfmsg");b.disabled=true;m.textContent="Montando o PDF…";
+ try{const J=await loadPdf();const buf=buildPdf(J).output("arraybuffer"),fn="estudo-espirito-santo.pdf";let dl=null;try{if(window.claude&&claude.use)dl=await claude.use("downloads")}catch(e){}
+  if(dl){try{await dl.save({filename:fn,data:buf});m.textContent="PDF pronto."}catch(e){m.textContent=e&&e.code==="declined"?"Download cancelado.":e&&e.code==="host_unavailable"?"Este app não salva arquivos. Abra o link no navegador para baixar.":"Não consegui baixar agora. Tente de novo."}}
+  else{const u=URL.createObjectURL(new Blob([buf],{type:"application/pdf"})),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);m.textContent="PDF pronto."}}
+ catch(e){m.textContent="Preciso de internet para montar o PDF. Tente de novo."}finally{b.disabled=false}}
+
+if(matchMedia("(pointer:fine)").matches&&!matchMedia("(prefers-reduced-motion:reduce)").matches){document.addEventListener("pointermove",e=>{const c=e.target.closest&&e.target.closest(".vcard,.v,.vc,.task");document.querySelectorAll(".tilting").forEach(x=>{if(x!==c){x.classList.remove("tilting");x.style.transform=""}});if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.classList.add("tilting");c.style.transform=`perspective(900px) rotateX(${(-y*5).toFixed(2)}deg) rotateY(${(x*6).toFixed(2)}deg) translateY(-4px)`})}
+const d=new Date().getDay();di=d===0?5:d-1;go();showTab(tab);wkIntoView();
+let syncing=false;async function sync(){if(ready||syncing)return;syncing=true;try{if(!window.claude||!claude.use)return;const [D,U]=await Promise.all([claude.use("db"),claude.use("user")]);if(!D||!U)return;
+ const id=await U.id();db=D;ref=db.collection("data/users/"+id).doc("progresso");
+ const snap=await ref.get();if(snap.metadata&&snap.metadata.fromCache)return;
+ if(snap.exists){const r=snap.data();S.done=Object.assign({},r.done||{},S.done);S.mem=Object.assign({},r.mem||{},S.mem);S.own=Object.assign({},r.own||{},S.own);S.notes=Object.assign({},r.notes||{},S.notes)}
+ ready=true;document.getElementById("sync").textContent="Salvo na sua conta.";save();renderMain()}catch(e){}finally{syncing=false}}
+sync();window.addEventListener("online",sync);
+}
+</script>
+<style>
+/* ===== Visual moderno: profundidade, vidro e ícones 3D ===== */
+:root{--bg:light-dark(#f2f4ff,#090d22);--card:light-dark(#ffffff,#141a38);--line:light-dark(#e4e8fb,#232a52);--ink:light-dark(#141733,#eef0ff);--mut:light-dark(#5b6188,#a3abd0);
+ --sh:0 1px 2px rgba(20,30,90,.06),0 14px 34px -14px rgba(30,40,120,.28);--sh2:0 2px 4px rgba(20,30,90,.08),0 26px 50px -18px rgba(30,40,140,.4);--sky:#3b4bff;--sky2:#5b6cff}
+body{background:var(--bg);background-image:radial-gradient(900px 500px at 100% 0,light-dark(#e3e6ff,#16124a) ,transparent 60%),radial-gradient(700px 500px at 0 60%,light-dark(#dff8f2,#062a2a),transparent 60%);background-attachment:fixed;letter-spacing:-.005em}
+h1,h2,h3{letter-spacing:-.025em;font-weight:800}
+.i{width:20px;height:20px;flex:none}
+/* ícone 3D de massinha */
+.ic3{--ic:#3b5bff;flex:none;display:inline-grid;place-items:center;width:46px;height:46px;border-radius:15px;color:#fff;
+ background:radial-gradient(120% 90% at 30% 15%,color-mix(in srgb,var(--ic) 45%,#fff) 0,var(--ic) 55%,color-mix(in srgb,var(--ic) 70%,#000) 100%);
+ box-shadow:inset 0 2px 1px rgba(255,255,255,.55),inset 0 -5px 8px color-mix(in srgb,var(--ic) 60%,#000),0 10px 18px -6px color-mix(in srgb,var(--ic) 70%,transparent);transform:translateZ(0)}
+.ic3 .i{width:24px;height:24px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
+.ic3.sm{width:34px;height:34px;border-radius:11px}.ic3.sm .i{width:18px;height:18px}
+.hh{display:flex;align-items:center;gap:14px}
+/* topo */
+.top{background:radial-gradient(900px 520px at 85% 10%,#7c4dff 0,transparent 60%),radial-gradient(700px 420px at 0 110%,#00c2a8 0,transparent 55%),linear-gradient(135deg,#1d2fe0,#3b1bb8)}
+.top::before,.top::after{content:"";position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none}
+.top::before{width:260px;height:260px;right:-80px;bottom:-120px;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.25),rgba(255,255,255,0) 70%)}
+.top::after{width:120px;height:120px;left:40%;top:-50px;background:radial-gradient(circle at 30% 30%,rgba(255,197,61,.4),rgba(255,197,61,0) 70%)}
+.top h1 em{background:linear-gradient(90deg,#ffd84d,#ff8a3d 60%,#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:20px;box-shadow:0 18px 30px -16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3)}
+.stat .ic3{grid-row:span 3;width:42px;height:42px}.stat b{color:#fff;font-size:28px}.stat .bar{grid-column:2}
+.bar{background:rgba(0,0,0,.2);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}.bar i{background:linear-gradient(90deg,#ffd84d,#ff6a2b,#ff3d8b);box-shadow:0 0 12px rgba(255,140,60,.8)}
+.scene{filter:drop-shadow(0 30px 40px rgba(10,10,60,.45))}
+.scene .fl{transform-origin:200px 250px;animation:flick 2.6s ease-in-out infinite}
+.scene .dove{animation:fly 5s ease-in-out infinite}.scene .spk{animation:tw 3s ease-in-out infinite}
+@keyframes fly{50%{transform:translateY(-12px)}}@keyframes tw{50%{opacity:.35}}
+.wk{background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.2);border-radius:18px;box-shadow:0 4px 0 rgba(10,10,60,.35);transition:transform .15s}
+.wk:active{transform:translateY(2px)}
+.wk[aria-current=true]{background:linear-gradient(160deg,color-mix(in srgb,var(--wc) 55%,#fff),var(--wc));border-color:rgba(255,255,255,.5);box-shadow:0 5px 0 color-mix(in srgb,var(--wc) 55%,#000),0 16px 26px -8px rgba(0,0,0,.5);transform:translateY(-4px)}
+.wk::after{bottom:7px;height:5px;box-shadow:0 0 8px var(--wc)}
+.wk .ok{background:linear-gradient(#ffe27a,#ffb020);box-shadow:0 2px 0 #c77f00}
+/* hoje */
+.lvl{background:linear-gradient(135deg,color-mix(in srgb,var(--lc) 60%,#fff),var(--lc));box-shadow:0 3px 0 color-mix(in srgb,var(--lc) 55%,#000),0 10px 18px -8px var(--lc)}
+.day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:78px;border:0;border-radius:18px;background:var(--card);box-shadow:var(--sh),0 4px 0 var(--line);transition:transform .15s}
+.day .i{width:22px;height:22px;color:var(--lc);margin-bottom:2px}
+.day:active{transform:translateY(3px);box-shadow:var(--sh),0 1px 0 var(--line)}
+.day[aria-current=true]{background:linear-gradient(160deg,color-mix(in srgb,var(--lc) 55%,#fff),var(--lc));box-shadow:0 5px 0 color-mix(in srgb,var(--lc) 55%,#000),0 16px 26px -10px var(--lc);transform:translateY(-3px)}
+.day[aria-current=true] .i{color:#fff}
+.day.ok{box-shadow:var(--sh),0 4px 0 #18c29c}
+.task{border:0;border-radius:24px;box-shadow:var(--sh2);padding:22px 22px 20px;transition:transform .2s}
+.task .tk{position:absolute;right:18px;top:-16px;width:54px;height:54px;border-radius:18px}.task .tk .i{width:28px;height:28px}
+.task .t{padding-right:56px}
+.task li::marker{color:var(--lc)}
+.chk{border-radius:16px;box-shadow:inset 0 0 0 2px light-dark(#bdeee2,#1b5a4f),0 4px 0 light-dark(#bdeee2,#123f38)}
+.vcard{border-radius:30px;background:radial-gradient(120% 90% at 10% 0,color-mix(in srgb,var(--lc) 45%,#fff) 0,var(--lc) 45%,color-mix(in srgb,var(--lc) 65%,#1a0050) 100%);box-shadow:0 34px 60px -24px color-mix(in srgb,var(--lc) 80%,#000),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 24px rgba(0,0,0,.15);transition:transform .2s}
+.vcard::before{content:"";position:absolute;left:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.3),rgba(255,255,255,0) 70%)}
+.vcard .ico{width:72px;height:72px;padding:12px;border-radius:24px;background:linear-gradient(150deg,rgba(255,255,255,.45),rgba(255,255,255,.1));border:1px solid rgba(255,255,255,.5);box-shadow:0 14px 24px -10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:1;transform:rotate(-8deg)}
+.vcard .ref{padding-right:84px}
+.lbtn{box-shadow:0 4px 0 rgba(0,0,0,.18),0 12px 20px -10px rgba(0,0,0,.4);transition:transform .12s}.lbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.lbtn.ghost{text-decoration:none;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.6);backdrop-filter:blur(6px);box-shadow:none}
+.lbtn .i{width:18px;height:18px}
+/* botões */
+.btn{border:0;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line),0 3px 0 var(--line);font-weight:700;transition:transform .12s}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn .i{width:18px;height:18px}
+.btn.pri{background:linear-gradient(160deg,#6b7bff,#3b4bff);box-shadow:0 4px 0 #2130b8,0 12px 20px -10px #3b4bff}
+.btn.say{background:linear-gradient(160deg,color-mix(in srgb,var(--vc) 60%,#fff),var(--vc));box-shadow:0 4px 0 color-mix(in srgb,var(--vc) 55%,#000)}
+/* textos */
+.v{border:0;border-radius:24px;box-shadow:var(--sh2);padding:22px;position:relative;overflow:hidden;transition:transform .2s;background:linear-gradient(180deg,color-mix(in srgb,var(--vc) 10%,var(--card)) 0,var(--card) 90px)}
+.v .r{display:flex;align-items:center;gap:10px;font-size:20px}
+/* decorar */
+.mem{background:radial-gradient(800px 400px at 100% 0,#ff4f8b 0,transparent 60%),radial-gradient(600px 400px at 0 100%,#ffb020 0,transparent 60%),linear-gradient(135deg,#ff6a2b,#ff4d5e);position:relative;overflow:hidden}
+.mem .hh .ic3{--ic:#fff;color:#ff5a3d;background:radial-gradient(120% 90% at 30% 15%,#fff 0,#ffe9df 60%,#ffc4ad 100%);box-shadow:inset 0 2px 1px #fff,inset 0 -5px 8px #ffb399,0 10px 18px -6px rgba(120,20,0,.5)}
+.mode{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:transform .12s}
+.mode .i{width:18px;height:18px}
+.mode[aria-pressed=true]{background:#fff;color:#ff4d3d;border-color:#fff;box-shadow:0 4px 0 #ffb8a3,0 14px 24px -10px rgba(120,20,0,.6);transform:translateY(-2px)}
+.stage{border-radius:26px;box-shadow:0 30px 50px -24px rgba(110,10,0,.6),inset 0 1px 0 rgba(255,255,255,.6)}
+.mchip{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.5)}
+.mchip.ok{box-shadow:0 4px 0 #ffb8a3}
+.mem .btn{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+.mem .btn.pri{background:#fff;color:#ff4d3d;box-shadow:0 4px 0 #ffb8a3,0 12px 20px -10px rgba(120,20,0,.5)}
+/* vozes */
+.vc{border:0;border-radius:24px;box-shadow:var(--sh2);padding:22px;position:relative;transition:transform .2s}
+.vc .ic3{position:absolute;right:18px;top:18px;width:40px;height:40px;border-radius:13px}.vc .ic3 .i{width:20px;height:20px}
+.vc .who{background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 60%,#fff),var(--tc));box-shadow:0 3px 0 color-mix(in srgb,var(--tc) 55%,#000);margin-right:50px}
+.idea{background:linear-gradient(135deg,light-dark(#fff4cf,#2e2508),light-dark(#ffe3ef,#2c1022));box-shadow:var(--sh2);border-radius:24px;align-items:center}
+.idea>svg[hidden]{display:none}
+/* caderno */
+.cw{border:0;border-radius:22px;box-shadow:var(--sh)}
+.cw[open]{box-shadow:var(--sh2)}
+.cw .n{background:radial-gradient(120% 90% at 30% 15%,color-mix(in srgb,var(--wc) 45%,#fff) 0,var(--wc) 55%,color-mix(in srgb,var(--wc) 70%,#000) 100%);box-shadow:inset 0 2px 1px rgba(255,255,255,.55),inset 0 -5px 8px color-mix(in srgb,var(--wc) 60%,#000),0 10px 18px -6px var(--wc);border-radius:15px}
+.cw summary b{font-size:17px}
+.cw .bd{border-top:1px solid var(--line)}
+.cw .mv{border-radius:0 14px 14px 0;background:color-mix(in srgb,var(--wc) 8%,transparent)}
+.cw .nt{border-radius:20px;box-shadow:inset 0 0 0 1.5px light-dark(#ffe2a6,#4a3a10)}
+.cw .nt textarea,.edit textarea,#ans{border:1.5px solid var(--line);border-radius:14px;box-shadow:inset 0 2px 4px rgba(20,30,90,.06)}
+.cad .big{background:linear-gradient(160deg,#6b7bff,#3b4bff);box-shadow:0 5px 0 #2130b8,0 18px 30px -12px #3b4bff;transition:transform .12s}
+.cad .big:active{transform:translateY(3px);box-shadow:0 2px 0 #2130b8}
+/* menu flutuante */
+@media(max-width:820px){
+ body{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+ .tabs{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:24px;border:1px solid light-dark(rgba(255,255,255,.8),rgba(255,255,255,.1));background:light-dark(rgba(255,255,255,.78),rgba(20,26,56,.78));backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 20px 40px -14px rgba(20,30,100,.45)}
+ .tab{transition:transform .15s,color .15s}
+ .tab svg{transition:transform .2s}
+ .tab[aria-current=page]{color:#fff;background:linear-gradient(160deg,#6b7bff,#3b4bff);box-shadow:0 4px 0 #2130b8,0 10px 18px -8px #3b4bff}
+ .tab[aria-current=page] svg{transform:translateY(-1px) scale(1.1);filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+ .stop{bottom:calc(104px + env(safe-area-inset-bottom))}
+ [data-tab].on{animation:rise .35s ease both}
+ .top .scene{display:block;position:absolute;right:max(8px,env(safe-area-inset-right));top:calc(4px + env(safe-area-inset-top));width:118px;max-height:none}
+ .top h1{padding-right:112px}
+ .stat{grid-template-columns:auto minmax(0,1fr);column-gap:7px;row-gap:2px;padding:9px 10px;border-radius:16px}.stat .ic3{grid-row:auto;width:28px;height:28px;border-radius:9px}.stat .ic3 .i{width:16px;height:16px}.stat b{font-size:19px}.stat span{grid-column:1/-1;font-size:11px}.stat .bar{grid-column:1/-1;margin-top:4px;height:7px}
+ .wk{min-height:72px;padding:7px 9px 15px}.wk::after{bottom:6px;height:4px}
+ .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mode{padding:6px 10px;font-size:14px;line-height:1.2;justify-content:center;text-align:left;min-height:54px}
+ .task .tk{top:16px;right:16px;width:48px;height:48px;border-radius:16px}
+ .day{min-height:72px}
+ .vcard .ico{width:58px;height:58px;padding:9px}
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.stop{background:linear-gradient(160deg,#2a2f55,#11142b);color:#fff;box-shadow:0 5px 0 #000,0 16px 30px -10px rgba(0,0,0,.6)}
+@media(min-width:821px){.stats{flex-wrap:nowrap}.stat{min-width:0;flex:1 1 0}.stat:first-child{flex-grow:1.3}.wk{width:86px}.wk small{font-size:11px}}
+@media(max-width:820px){.stats{margin-top:24px}.top .scene{width:100px}}
+@media(max-width:820px){#textos{padding-top:30px!important}}
+
+</style>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
