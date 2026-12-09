@@ -561,11 +561,42 @@ function renderMore(){const m=MORE[more],w=W[wi],b=document.getElementById("mbod
 function renderHome(){const w=W[wi],l=LV[w.l],k=document.getElementById("hbk");if(!k)return;
  k.textContent="Semana "+(wi+1)+" · "+l[0];document.getElementById("hbt").textContent=w.t;
  const tot=Object.values(S.done).filter(Boolean).length;document.getElementById("hbp").style.width=Math.round(tot/72*100)+"%";
- renderMore()}
+ renderMore();if(typeof renderTrail==="function")try{renderTrail()}catch(e){}}
+/* ===== Trilha do dia: uma sequência guiada ===== */
+const DN=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+const TR=[
+ ["Comece orando","Leia o versículo da semana, a meditação e faça a oração.","5 min","dev",()=>openMore("devocional")],
+ ["Leia a Bíblia","Leia os textos da semana com calma: "+"%CH%.","15 min","bible",()=>showTab("textos",true)],
+ ["Entenda o texto","Exegese: a palavra original, o contexto e o sentido.","10 min","exe",()=>openMore("exegese")],
+ ["Roteiro de hoje","%TASK%","20 min","plan",()=>showTab("hoje",true)],
+ ["O que as igrejas dizem","Veja como cada tradição cristã lê esse tema.","10 min","voz",()=>showTab("vozes",true)],
+ ["Treine o versículo","Repita o versículo da semana até conseguir de cor.","5 min","mem",()=>showTab("decorar",true)],
+ ["Anote no caderno","Escreva o que entendeu: Escritura, Observação, Aplicação e Oração.","5 min","cad",()=>showTab("caderno",true)]];
+let cur=-1;S.st=S.st||{};
+const sk=k=>wi+"-"+di+"-"+k;
+const stDone=k=>!!S.st[sk(k)]||!!S.done[wi+"-"+di];
+const nextStep=()=>{for(let k=0;k<TR.length;k++)if(!stDone(k))return k;return -1};
+function trTxt(k){return TR[k][1].replace("%CH%",W[wi].ch.map(c=>c[0]).join(", ")).replace("%TASK%",plan(wi)[di][0]+": "+plan(wi)[di][2][0])}
+function goStep(k){if(k<0){showTab("inicio",true);return}cur=k;TR[k][4]();renderBar();if(phone.matches)window.scrollTo(0,0)}
+function renderBar(){const b=document.getElementById("stepbar");if(!b)return;if(cur<0){b.hidden=true;return}b.hidden=false;
+ b.innerHTML=`<div class="sbt"><small>Passo ${cur+1} de ${TR.length}</small><b>${esc(TR[cur][0])}</b></div><button class="sbn" data-stepnext="1">${cur===TR.length-1?"Concluir o dia":"Feito, próximo"} ${LIc("arrow","la")}</button>`}
+function renderTrail(){const box=document.getElementById("trail");if(!box)return;const n=nextStep(),dn=TR.filter((t,k)=>stDone(k)).length;
+ box.innerHTML=`<div class="trh"><div><small>Seu estudo de hoje</small><b>Semana ${wi+1} · ${DN[di]}</b></div><span class="trc">${dn}/${TR.length}</span></div><div class="trp"><i style="width:${Math.round(dn/TR.length*100)}%"></i></div>`+
+ (n<0?`<div class="trok">${LIc("plan")}<div><b>Estudo de hoje concluído!</b><span>Amanhã tem mais. Se quiser, revise o versículo ou leia a História da Igreja.</span></div></div>`:"")+
+ `<ol class="trl">${TR.map((t,k)=>{const d=stDone(k),now=k===n;return `<li class="trs${d?" ok":""}${now?" now":""}"><button data-step="${k}"><span class="trn">${d?"✓":k+1}</span><span class="trx"><b>${esc(t[0])}</b><small>${esc(trTxt(k))}</small></span><span class="trt">${now?`<em>Começar</em>`:t[2]}</span></button></li>`}).join("")}</ol>`;
+ const go=document.querySelector(".hb-go");if(go)go.firstChild.textContent=n<0?"Estudo de hoje feito ":n===0?"Começar o estudo de hoje ":"Continuar: passo "+(n+1)+" ";}
+document.querySelector(".hban").insertAdjacentHTML("afterend",`<section class="trail" id="trail" aria-label="Seu estudo de hoje"></section>`);
+document.querySelector(".hb-go").removeAttribute("data-tab-go");document.querySelector(".hb-go").dataset.stepgo="1";
+document.body.insertAdjacentHTML("beforeend",`<div class="stepbar" id="stepbar" hidden></div>`);
+document.addEventListener("click",e=>{const t=e.target.closest("[data-step],[data-stepnext],[data-stepgo],[data-tab-go]");if(!t)return;
+ if(t.dataset.step!=null){goStep(+t.dataset.step)}
+ else if(t.dataset.stepgo){goStep(nextStep())}
+ else if(t.dataset.stepnext){S.st[sk(cur)]=true;if(cur===TR.length-1||nextStep()<0){S.done[wi+"-"+di]=true;cur=-1;save();renderMain();showTab("inicio",true);renderBar();return}save();renderTrail();goStep(nextStep())}
+ else if(t.dataset.tabGo==="inicio"){cur=-1;renderBar()}});
 
 const TK="estudo-es-aba2";let tab="inicio";try{tab=sessionStorage.getItem(TK)||"inicio"}catch(e){}
 const phone=matchMedia("(max-width:820px)");
-function showTab(n,top){tab=n;document.body.dataset.tab=n;try{sessionStorage.setItem(TK,n)}catch(e){}
+function showTab(n,top){tab=n;document.body.dataset.pg=n;try{sessionStorage.setItem(TK,n)}catch(e){}
  document.querySelectorAll("[data-tab]").forEach(el=>el.classList.toggle("on",el.dataset.tab===n));
  document.querySelectorAll(".tab").forEach(b=>{if(b.dataset.tabGo===n)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  if(top&&phone.matches)window.scrollTo(0,0)}
@@ -649,7 +680,7 @@ const d=new Date().getDay();di=d===0?5:d-1;go();showTab(tab);wkIntoView();
 let syncing=false;async function sync(){if(ready||syncing)return;syncing=true;try{if(!window.claude||!claude.use)return;const [D,U]=await Promise.all([claude.use("db"),claude.use("user")]);if(!D||!U)return;
  const id=await U.id();db=D;ref=db.collection("data/users/"+id).doc("progresso");
  const snap=await ref.get();if(snap.metadata&&snap.metadata.fromCache)return;
- if(snap.exists){const r=snap.data();S.done=Object.assign({},r.done||{},S.done);S.mem=Object.assign({},r.mem||{},S.mem);S.own=Object.assign({},r.own||{},S.own);S.notes=Object.assign({},r.notes||{},S.notes)}
+ if(snap.exists){const r=snap.data();S.done=Object.assign({},r.done||{},S.done);S.mem=Object.assign({},r.mem||{},S.mem);S.own=Object.assign({},r.own||{},S.own);S.notes=Object.assign({},r.notes||{},S.notes);S.st=Object.assign({},r.st||{},S.st||{})}
  ready=true;document.getElementById("sync").textContent="Salvo na sua conta.";save();renderMain()}catch(e){}finally{syncing=false}}
 sync();window.addEventListener("online",sync);
 }
@@ -838,8 +869,8 @@ body{background:var(--bg);background-image:none}
 .hh{font-family:var(--disp);text-transform:uppercase;font-weight:700;letter-spacing:.01em}
 .btn.pri{background:var(--org);box-shadow:0 4px 0 #b8460c,0 12px 20px -10px var(--org)}
 @media(max-width:820px){
- body[data-tab=inicio] .top,body[data-tab=mais] .top .stats{display:none}
- body[data-tab=mais] .top h1{font-size:18px}body[data-tab=mais] .top h1 em{display:none}body[data-tab=mais] .top .scene{width:56px}
+ body[data-pg=inicio] .top,body[data-pg=mais] .top .stats{display:none}
+ body[data-pg=mais] .top h1{font-size:18px}body[data-pg=mais] .top h1 em{display:none}body[data-pg=mais] .top .scene{width:56px}
  .home{padding-top:calc(14px + env(safe-area-inset-top))}
  .hban{grid-template-columns:minmax(0,1fr) 110px;padding:20px 18px;min-height:180px}
  .hb-art .scene{max-height:150px}
@@ -852,6 +883,32 @@ body{background:var(--bg);background-image:none}
  .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
  .tab[aria-current=page]{color:#fff;background:var(--org);box-shadow:0 4px 0 #b8460c,0 10px 18px -8px var(--org)}
 }
+/* trilha do dia */
+.trail{margin:16px 0 4px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:16px 14px 8px;box-shadow:0 2px 0 var(--line)}
+.trh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px}
+.trh small{display:block;font:700 12px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--org)}
+.trh b{font:700 22px/1.1 var(--disp);text-transform:uppercase}
+.trc{font:700 20px var(--disp);color:var(--wine)}
+.trp{height:6px;border-radius:6px;background:var(--line);margin:10px 4px 6px;overflow:hidden}.trp i{display:block;height:100%;background:linear-gradient(90deg,#ffc53d,var(--org));transition:width .4s}
+.trl{list-style:none;margin:0;padding:0;position:relative}
+.trs button{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);text-align:left;padding:10px 4px;min-height:60px;border-radius:14px}
+.trs+.trs{border-top:1px dashed var(--line)}
+.trn{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--disp);border:2px solid var(--line);color:var(--mut);background:var(--bg)}
+.trx{flex:1;min-width:0}.trx b{display:block;font-size:16px;line-height:1.2}.trx small{display:block;color:var(--mut);font-size:13px;line-height:1.35;margin-top:2px}
+.trt{flex:none;font-size:12px;color:var(--mut);font-weight:700}
+.trs.ok .trn{background:#18a77f;border-color:#18a77f;color:#fff}.trs.ok .trx b{color:var(--mut);text-decoration:line-through;text-decoration-thickness:1.5px}
+.trs.now button{background:light-dark(#fff1e6,#2a1a12);box-shadow:inset 0 0 0 2px var(--org)}
+.trs.now .trn{background:var(--org);border-color:var(--org);color:#fff}
+.trt em{font-style:normal;display:inline-block;background:var(--org);color:#fff;padding:7px 12px;border-radius:99px;box-shadow:0 3px 0 #b8460c}
+.trok{display:flex;gap:12px;align-items:center;margin:8px 4px 6px;padding:12px;border-radius:14px;background:light-dark(#e6f7f1,#0f2a22);color:light-dark(#0a6b50,#7fe0c2)}
+.trok b{display:block}.trok span{font-size:14px}
+.stepbar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:11;width:min(560px,calc(100% - 20px));display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:20px;background:#1d1517;color:#fff;box-shadow:0 18px 36px -12px rgba(0,0,0,.55)}
+.stepbar[hidden]{display:none}
+.sbt{flex:1;min-width:0}.sbt small{display:block;font:700 11px var(--disp);letter-spacing:.12em;text-transform:uppercase;color:#ff9a5c}.sbt b{display:block;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbn{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:14px;background:var(--org);color:#fff;font-weight:800;font-size:15px;min-height:48px;padding:0 14px;box-shadow:0 3px 0 #b8460c}
+body[data-pg=inicio] .stepbar{display:none}
+body:has(.stepbar:not([hidden])){padding-bottom:110px}
+@media(max-width:820px){.stepbar{bottom:calc(92px + env(safe-area-inset-bottom))}body:has(.stepbar:not([hidden])){padding-bottom:calc(170px + env(safe-area-inset-bottom))}.stop{bottom:calc(170px + env(safe-area-inset-bottom))}}
 
 
 </style>
