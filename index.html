@@ -267,6 +267,7 @@ footer{color:var(--mut);font-size:14px}
 <nav class="tabs" aria-label="Seções"><button class="tab" data-tab-go="hoje" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c3 4 7 7 7 12a7 7 0 0 1-14 0c0-3 2-5 3.5-7 .5 2 1.5 3 2.5 3.5C10.5 7 11.8 4.4 12 2z"/></svg>Hoje</button><button class="tab" data-tab-go="textos"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5c3-.7 6 0 8 2v13c-2-2-5-2.7-8-2zM21 5c-3-.7-6 0-8 2v13c2-2 5-2.7 8-2z"/></svg>Textos</button><button class="tab" data-tab-go="decorar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-1.2 13.4-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4z"/></svg>Decorar</button><button class="tab" data-tab-go="caderno"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h11a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 4v2h8V6zm0 4v2h8v-2zm0 4v2h5v-2z"/></svg>Caderno</button><button class="tab" data-tab-go="vozes"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16v11H8l-4 4zm4 4v2h8V8z"/></svg>Vozes</button></nav>
 <button class="stop" id="stop" hidden>Parar áudio</button>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script>
 {
 const W=[
@@ -359,12 +360,12 @@ dons:'<rect x="8" y="26" width="48" height="30" rx="4" fill="currentColor"/><rec
 pomba:'<path d="M4 36c8-16 28-22 42-14 6-8 14-8 18-4-8 2-12 6-14 14-4 16-26 22-46 14l-8 6 2-10c0-2 4-4 6-6z" fill="currentColor"/>'};
 const WI=["pessoa","coroa","vento","chama","rolo","voz","fruto","gota","coluna","livro","dons","pomba"];
 const TC=s=>/rejeitada/i.test(s)?"#d6336c":/pentecostal|carism|terceira|continu|rua azusa/i.test(s)?"#ff8a1f":/reformad|batista|cessacion|reforma/i.test(s)?"#1f3fbf":/catól|ortodox|basílio|ocidente|credo/i.test(s)?"#7048e8":"#0fb39a";
-const DAYS=["Seg","Ter","Qua","Qui","Sex","Sáb"];const DI=["book","search","library","help","pen","repeat"];const UI=i=>`<svg class="i" aria-hidden="true"><use href="#i-${i}"/></svg>`;
+const DAYS=["Parte 1","Parte 2","Parte 3","Parte 4","Parte 5","Parte 6"];const DI=["book","search","library","help","pen","repeat"];const UI=i=>`<svg class="i" aria-hidden="true"><use href="#i-${i}"/></svg>`;
 const K="estudo-es-v1";let S={done:{},mem:{},own:{},notes:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
 let db=null,ref=null,ready=false,tm=null;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
- if(ready&&ref){clearTimeout(tm);tm=setTimeout(()=>{ref.set({done:S.done,mem:S.mem,own:S.own,notes:S.notes,at:Date.now()}).then(()=>{document.getElementById("sync").textContent="Salvo na sua conta."}).catch(()=>{document.getElementById("sync").textContent="Não consegui salvar na conta agora; está salvo neste aparelho."})},700)}};
+ cloudSave()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const link=p=>"https://www.bibliaonline.com.br/arc/"+p;
 let wi=0,di=0,mode="ler",hide=40;
@@ -394,7 +395,7 @@ function renderMain(){const w=W[wi],l=LV[w.l];document.documentElement.style.set
  document.getElementById("wico").innerHTML=ICO[WI[wi]];
  document.getElementById("days").innerHTML=DAYS.map((d,j)=>`<button class="day${S.done[wi+"-"+j]?" ok":""}" role="tab" data-d="${j}" aria-current="${j===di}">${UI(DI[j])}${d}<small>${plan(wi)[j][0].split(" ")[0]}</small></button>`).join("");
  const p=plan(wi)[di],key=wi+"-"+di;
- document.getElementById("task").innerHTML=`<span class="ic3 tk" style="--ic:var(--lc)">${UI(DI[di])}</span><div class="t">${esc(p[0])}</div><div class="m">${esc(DAYS[di])} · ${esc(p[1])}</div><ul>${p[2].map(s=>`<li>${esc(s)}</li>`).join("")}</ul><div class="row2"><label class="chk"><input type="checkbox" id="dk" ${S.done[key]?"checked":""}> Fiz o estudo de hoje</label><button class="btn" data-say="task">${UI("mic")}Ouvir o roteiro</button></div>`;
+ document.getElementById("task").innerHTML=`<span class="ic3 tk" style="--ic:var(--lc)">${UI(DI[di])}</span><div class="t">${esc(p[0])}</div><div class="m">${esc(DAYS[di])} · ${esc(p[1])}</div><ul>${p[2].map(s=>`<li>${esc(s)}</li>`).join("")}</ul><div class="row2"><label class="chk"><input type="checkbox" id="dk" ${S.done[key]?"checked":""}> Concluí este estudo</label><button class="btn" data-say="task">${UI("mic")}Ouvir o roteiro</button></div>`;
  document.getElementById("mref").textContent=w.mem;document.getElementById("mtext").textContent=memText(wi);document.getElementById("mwhy").textContent=w.why;
  document.getElementById("verses").innerHTML=w.v.map((v,i)=>`<article class="v" style="--vc:${l[1]}"><div class="r"><span class="ic3 sm" style="--ic:${l[1]}">${UI("book")}</span>${esc(v[0])}${S.own[v[0]]?' <span class="note">· sua Bíblia</span>':""}</div><p>${esc(txt(wi,v[0]))}</p><div class="edit" id="ed${i}" hidden><textarea aria-label="Texto da sua Bíblia para ${esc(v[0])}">${esc(txt(wi,v[0]))}</textarea><div class="acts"><button class="btn pri" data-sv="${i}">Salvar</button><button class="btn" data-rs="${i}">Voltar ao texto de estudo</button></div></div><div class="acts"><button class="btn say" data-say="v${i}">${UI("mic")}Ouvir</button><a class="btn" href="${link(v[2])}" target="_blank" rel="noopener">${UI("ext")}Capítulo inteiro</a><button class="btn" data-ed="${i}">${UI("pen")}Usar minha Bíblia</button></div></article>`).join("");
  document.getElementById("voices").innerHTML=w.vo.map(o=>`<article class="vc" style="--tc:${TC(o[0]+" "+o[1])}"><span class="ic3" style="--ic:var(--tc)">${UI(/rejeitada/i.test(o[1])?"help":"chat")}</span><span class="who">${esc(o[1])}</span><h3>${esc(o[0])}</h3><p>${esc(o[2])}</p></article>`).join("");
@@ -572,7 +573,7 @@ const TR=[
  ["O que as igrejas dizem","Veja como cada tradição cristã lê esse tema.","10 min","voz",()=>showTab("vozes",true)],
  ["Treine o versículo","Repita o versículo da semana até conseguir de cor.","5 min","mem",()=>showTab("decorar",true)],
  ["Anote no caderno","Escreva o que entendeu: Escritura, Observação, Aplicação e Oração.","5 min","cad",()=>showTab("caderno",true)]];
-let cur=-1;S.st=S.st||{};
+let cur=-1,keepPos=false;S.st=S.st||{};S.rv=S.rv||{};
 const sk=k=>wi+"-"+di+"-"+k;
 const stDone=k=>!!S.st[sk(k)]||!!S.done[wi+"-"+di];
 const nextStep=()=>{for(let k=0;k<TR.length;k++)if(!stDone(k))return k;return -1};
@@ -581,22 +582,22 @@ function goStep(k){if(k<0){showTab("inicio",true);return}cur=k;TR[k][4]();render
 function renderBar(){const b=document.getElementById("stepbar");if(!b)return;if(cur<0){b.hidden=true;return}b.hidden=false;
  b.innerHTML=`<div class="sbt"><small>Passo ${cur+1} de ${TR.length}</small><b>${esc(TR[cur][0])}</b></div><button class="sbn" data-stepnext="1">${cur===TR.length-1?"Concluir o dia":"Feito, próximo"} ${LIc("arrow","la")}</button>`}
 function renderTrail(){const box=document.getElementById("trail");if(!box)return;const n=nextStep(),dn=TR.filter((t,k)=>stDone(k)).length;
- box.innerHTML=`<div class="trh"><div><small>Seu estudo de hoje</small><b>Semana ${wi+1} · ${DN[di]}</b></div><span class="trc">${dn}/${TR.length}</span></div><div class="trp"><i style="width:${Math.round(dn/TR.length*100)}%"></i></div>`+
- (n<0?`<div class="trok">${LIc("plan")}<div><b>Estudo de hoje concluído!</b><span>Amanhã tem mais. Se quiser, revise o versículo ou leia a História da Igreja.</span></div></div>`:"")+
+ box.innerHTML=`<div class="trh"><div><small>Seu estudo atual · ${wi*6+di+1} de 72</small><b>Semana ${wi+1} · Parte ${di+1}</b></div><span class="trc">${dn}/${TR.length}</span></div><div class="trp"><i style="width:${Math.round(dn/TR.length*100)}%"></i></div>`+
+ (n<0?`<div class="trok">${LIc("plan")}<div><b>Este estudo já está concluído.</b><span>Ele entra na sua revisão. <button class="xlink" data-gocur="1">Ir para o próximo estudo</button></span></div></div>`:"")+
  `<ol class="trl">${TR.map((t,k)=>{const d=stDone(k),now=k===n;return `<li class="trs${d?" ok":""}${now?" now":""}"><button data-step="${k}"><span class="trn">${d?"✓":k+1}</span><span class="trx"><b>${esc(t[0])}</b><small>${esc(trTxt(k))}</small></span><span class="trt">${now?`<em>Começar</em>`:t[2]}</span></button></li>`}).join("")}</ol>`;
- const go=document.querySelector(".hb-go");if(go)go.firstChild.textContent=n<0?"Estudo de hoje feito ":n===0?"Começar o estudo de hoje ":"Continuar: passo "+(n+1)+" ";}
+ const go=document.querySelector(".hb-go");if(go)go.firstChild.textContent=n<0?"Estudo concluído ":n===0?"Começar o estudo ":"Continuar: passo "+(n+1)+" ";}
 document.querySelector(".hban").insertAdjacentHTML("afterend",`<section class="trail" id="trail" aria-label="Seu estudo de hoje"></section>`);
 document.querySelector(".hb-go").removeAttribute("data-tab-go");document.querySelector(".hb-go").dataset.stepgo="1";
 document.body.insertAdjacentHTML("beforeend",`<div class="stepbar" id="stepbar" hidden></div>`);
 document.addEventListener("click",e=>{const t=e.target.closest("[data-step],[data-stepnext],[data-stepgo],[data-tab-go]");if(!t)return;
  if(t.dataset.step!=null){goStep(+t.dataset.step)}
  else if(t.dataset.stepgo){goStep(nextStep())}
- else if(t.dataset.stepnext){S.st[sk(cur)]=true;if(cur===TR.length-1||nextStep()<0){S.done[wi+"-"+di]=true;cur=-1;save();renderMain();showTab("inicio",true);renderBar();return}save();renderTrail();goStep(nextStep())}
+ else if(t.dataset.stepnext){S.st[sk(cur)]=true;if(cur===TR.length-1||nextStep()<0){cur=-1;renderBar();finishLesson(wi,di);return}save();renderTrail();goStep(nextStep())}
  else if(t.dataset.tabGo==="inicio"){cur=-1;renderBar()}});
 
 const TK="estudo-es-aba2";let tab="inicio";try{tab=sessionStorage.getItem(TK)||"inicio"}catch(e){}
 const phone=matchMedia("(max-width:820px)");
-function showTab(n,top){tab=n;document.body.dataset.pg=n;try{sessionStorage.setItem(TK,n)}catch(e){}
+function showTab(n,top){if(n==="inicio"&&!keepPos){const a=wi,b=di;setCur();if(a!==wi||b!==di)renderMain()}keepPos=false;tab=n;document.body.dataset.pg=n;try{sessionStorage.setItem(TK,n)}catch(e){}
  document.querySelectorAll("[data-tab]").forEach(el=>el.classList.toggle("on",el.dataset.tab===n));
  document.querySelectorAll(".tab").forEach(b=>{if(b.dataset.tabGo===n)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  if(top&&phone.matches)window.scrollTo(0,0)}
@@ -621,7 +622,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,.gap");if
  else if(t.dataset.sv){const i=+t.dataset.sv,v=W[wi].v[i],val=document.querySelector("#ed"+i+" textarea").value.trim();if(val)S.own[v[0]]=val;save();renderMain()}
  else if(t.dataset.rs){delete S.own[W[wi].v[+t.dataset.rs][0]];save();renderMain()}});
 document.addEventListener("keydown",e=>{if(e.target.classList&&e.target.classList.contains("gap")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.target.classList.toggle("show")}});
-document.addEventListener("change",e=>{if(e.target.id==="dk"){S.done[wi+"-"+di]=e.target.checked;save();renderMain()}});
+document.addEventListener("change",e=>{if(e.target.id==="dk"){if(e.target.checked){finishLesson(wi,di,true)}else{S.done[wi+"-"+di]=false;delete S.rv[wi+"-"+di];save();renderMain()}}});
 document.addEventListener("input",e=>{if(e.target.id==="hr"){hide=+e.target.value;renderMem()}});
 window.addEventListener("hashchange",go);
 
@@ -676,16 +677,107 @@ async function getPdf(){const b=document.getElementById("pdf"),m=document.getEle
  catch(e){m.textContent="Preciso de internet para montar o PDF. Tente de novo."}finally{b.disabled=false}}
 
 if(matchMedia("(pointer:fine)").matches&&!matchMedia("(prefers-reduced-motion:reduce)").matches){document.addEventListener("pointermove",e=>{const c=e.target.closest&&e.target.closest(".vcard,.v,.vc,.task");document.querySelectorAll(".tilting").forEach(x=>{if(x!==c){x.classList.remove("tilting");x.style.transform=""}});if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.classList.add("tilting");c.style.transform=`perspective(900px) rotateX(${(-y*5).toFixed(2)}deg) rotateY(${(x*6).toFixed(2)}deg) translateY(-4px)`})}
-const d=new Date().getDay();di=d===0?5:d-1;go();showTab(tab);wkIntoView();
-let syncing=false;async function sync(){if(ready||syncing)return;syncing=true;try{if(!window.claude||!claude.use)return;const [D,U]=await Promise.all([claude.use("db"),claude.use("user")]);if(!D||!U)return;
- const id=await U.id();db=D;ref=db.collection("data/users/"+id).doc("progresso");
- const snap=await ref.get();if(snap.metadata&&snap.metadata.fromCache)return;
- if(snap.exists){const r=snap.data();S.done=Object.assign({},r.done||{},S.done);S.mem=Object.assign({},r.mem||{},S.mem);S.own=Object.assign({},r.own||{},S.own);S.notes=Object.assign({},r.notes||{},S.notes);S.st=Object.assign({},r.st||{},S.st||{})}
- ready=true;document.getElementById("sync").textContent="Salvo na sua conta.";save();renderMain()}catch(e){}finally{syncing=false}}
-sync();window.addEventListener("online",sync);
+/* ===== Estudo atual: só avança depois de "Concluído" ===== */
+function curIdx(){for(let k=0;k<72;k++)if(!S.done[Math.floor(k/6)+"-"+(k%6)])return k;return 71}
+function setCur(){const k=curIdx();wi=Math.floor(k/6);di=k%6}
+const dayNo=(t=Date.now())=>Math.floor((t-new Date(t).getTimezoneOffset()*6e4)/864e5);
+const INT=[1,3,7,14,30,60,120];
+function toast(m){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";document.body.appendChild(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),3500)}
+function finishLesson(w,d,stay){const k=w+"-"+d;S.done[k]=true;for(let s=0;s<TR.length;s++)S.st[w+"-"+d+"-"+s]=true;
+ if(!S.rv[k])S.rv[k]={n:0,due:dayNo()+INT[0]};
+ if(curIdx()===71&&S.done["11-5"]){save();renderMain();toast("Parabéns! Você concluiu as 12 semanas.");return}
+ setCur();save();renderMain();if(stay)return;keepPos=true;showTab("inicio",true);window.scrollTo(0,0);toast("Concluído! A próxima mensagem já está liberada.")}
+/* estudos concluídos antes desta versão entram na revisão */
+Object.keys(S.done).forEach(k=>{if(S.done[k]&&!S.rv[k])S.rv[k]={n:0,due:dayNo()}});
+
+/* ===== Revisão: os estudos concluídos voltam de tempos em tempos ===== */
+let rvOpen=false;
+const dueList=()=>Object.keys(S.rv).filter(k=>S.done[k]&&S.rv[k].due<=dayNo()).sort((a,b)=>S.rv[a].due-S.rv[b].due||(a<b?-1:1));
+function fmtDue(n){const d=n-dayNo();if(d<=1)return "amanhã";if(d<7)return "em "+d+" dias";const t=new Date(n*864e5+12*36e5);return "em "+t.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}
+function renderRev(){let box=document.getElementById("rev");const tr=document.getElementById("trail");if(!tr)return;
+ if(!box){tr.insertAdjacentHTML("afterend",`<section class="rev" id="rev" aria-label="Revisão"></section>`);box=document.getElementById("rev")}
+ const keys=Object.keys(S.rv).filter(k=>S.done[k]);if(!keys.length){box.hidden=true;return}box.hidden=false;
+ const due=dueList();if(due.length)tr.before(box);else tr.after(box);
+ if(!due.length){const nx=Math.min(...keys.map(k=>S.rv[k].due));
+  box.innerHTML=`<div class="rvh"><div><small>Revisão</small><b>Nada para revisar hoje</b></div><span class="rvc ok">✓</span></div><p class="rvp">Você tem ${keys.length} ${keys.length>1?"estudos":"estudo"} na revisão. A próxima volta ${fmtDue(nx)}.</p>`;return}
+ const k=due[0],[w,d]=k.split("-").map(Number),x=W[w],p=plan(w)[d],r=S.rv[k];
+ box.innerHTML=`<div class="rvh"><div><small>Revisão de hoje · faltam ${due.length}</small><b>Semana ${w+1} · Parte ${d+1}: ${esc(p[0])}</b></div><span class="rvc">${due.length}</span></div>
+ <div class="rvt">${esc(x.t)}</div>
+ <div class="rvm"><small>Versículo para decorar · ${esc(x.mem)}</small>${rvOpen?`<p>${esc(memText(w))}</p>`:`<p class="rvhid">Tente dizer o versículo de cor. Depois toque em mostrar.</p><button class="btn" data-rvshow="1">Mostrar o versículo</button>`}</div>
+ <ul class="rvl">${p[2].map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+ <div class="rva"><button class="btn" data-rvopen="${k}">Abrir o estudo</button><button class="btn" data-rvok="0">Preciso rever</button><button class="btn pri" data-rvok="1">Lembrei bem ✓</button></div>
+ <small class="rvn">Lembrou bem? Ele volta ${fmtDue(dayNo()+INT[Math.min(r.n+1,INT.length-1)])}. Precisa rever? Volta amanhã.</small>`}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-rvshow],[data-rvok],[data-rvopen],[data-gocur]");if(!t)return;
+ if(t.dataset.rvshow){rvOpen=true;renderRev()}
+ else if(t.dataset.rvok!=null){const k=dueList()[0];if(!k)return;const r=S.rv[k];
+  if(t.dataset.rvok==="1"){r.n=Math.min(r.n+1,INT.length-1);r.due=dayNo()+INT[r.n]}else{r.n=0;r.due=dayNo()+1}
+  rvOpen=false;save();renderRev();toast(t.dataset.rvok==="1"?"Ótimo! Volta "+fmtDue(r.due)+".":"Tudo bem. Volta amanhã para revisar.")}
+ else if(t.dataset.rvopen){const[w,d]=t.dataset.rvopen.split("-").map(Number);wi=w;di=d;renderMain();wkIntoView();showTab("hoje",true)}
+ else if(t.dataset.gocur){keepPos=false;showTab("inicio",true);renderMain()}});
+const _rh=renderHome;renderHome=function(){_rh();renderRev()};
+
+/* ===== Login com usuário e senha (Supabase) e progresso na nuvem ===== */
+const SB_URL="https://cjevxxabpzahptqciqge.supabase.co",SB_KEY="sb_publishable_eT6-mSxZuWY4g6AityRZ9Q_ZtpCeW_Q";
+const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"estudo-es-auth"}}):null;
+let uid=null,uname="",ready2=false,ctm=null;
+const syncEl=()=>document.getElementById("sync");
+const toEmail=u=>u.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9._-]/g,"")+"@estudo-es.app";
+const pack=()=>({done:S.done,mem:S.mem,own:S.own,notes:S.notes,st:S.st,rv:S.rv});
+function cloudSave(){if(!sb||!uid||!ready2)return;clearTimeout(ctm);ctm=setTimeout(async()=>{const{error}=await sb.from("progresso").upsert({user_id:uid,data:pack(),updated_at:new Date().toISOString()});
+ setSync(error?"Sem internet agora: salvo neste aparelho e envio depois.":"Salvo na sua conta")},800)}
+function setSync(m){const el=syncEl();if(!el)return;el.innerHTML=uid?`${esc(m)} · <b>${esc(uname)}</b> · <button class="xlink" data-logout="1">Sair</button>`:esc(m)}
+function merge(r){if(!r)return;["done","st","mem"].forEach(f=>{const o=r[f]||{};for(const k in o)if(o[k])S[f][k]=true});
+ S.own=Object.assign({},r.own||{},S.own);S.notes=Object.assign({},r.notes||{},S.notes);
+ const rv=r.rv||{};for(const k in rv){const a=S.rv[k],b=rv[k];if(!a||b.n>a.n||(b.n===a.n&&b.due>a.due))S.rv[k]=b}}
+async function pull(){if(!sb||!uid)return;const{data,error}=await sb.from("progresso").select("data").eq("user_id",uid).maybeSingle();if(error)return;
+ merge(data&&data.data);ready2=true;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}setCur();renderMain();cloudSave();setSync("Salvo na sua conta")}
+function showAuth(on){let a=document.getElementById("auth");
+ if(!a){document.body.insertAdjacentHTML("beforeend",`<div class="auth" id="auth" hidden><form class="authc" id="authf" autocomplete="on"><img class="authi" src="icons/icon.svg" alt=""><h2 id="autht">Entrar</h2><p class="authp">Entre para o seu progresso ir com você em qualquer aparelho.</p>
+ <label>Usuário<input id="au" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3"></label>
+ <label>Senha<input id="ap" name="password" type="password" autocomplete="current-password" required minlength="6"></label>
+ <label id="ap2w" hidden>Repita a senha<input id="ap2" type="password" autocomplete="new-password"></label>
+ <div class="authe" id="ae" role="alert"></div><button class="btn pri" id="ab" type="submit">Entrar</button>
+ <button class="xlink" type="button" id="asw">Primeira vez? Criar minha conta</button></form></div>`);a=document.getElementById("auth");
+  let mode="in";const sw=()=>{const up=mode==="up";document.getElementById("autht").textContent=up?"Criar conta":"Entrar";document.getElementById("ab").textContent=up?"Criar conta e entrar":"Entrar";document.getElementById("ap2w").hidden=!up;document.getElementById("ap").autocomplete=up?"new-password":"current-password";document.getElementById("asw").textContent=up?"Já tenho conta. Entrar":"Primeira vez? Criar minha conta";document.getElementById("ae").textContent=""};
+  document.getElementById("asw").onclick=()=>{mode=mode==="in"?"up":"in";sw()};
+  document.getElementById("authf").onsubmit=async e=>{e.preventDefault();const u=document.getElementById("au").value,pw=document.getElementById("ap").value,er=document.getElementById("ae"),b=document.getElementById("ab");er.textContent="";
+   if(toEmail(u).length<17){er.textContent="Use pelo menos 3 letras ou números no usuário.";return}
+   if(mode==="up"&&pw!==document.getElementById("ap2").value){er.textContent="As duas senhas não são iguais.";return}
+   b.disabled=true;b.textContent="Aguarde…";
+   try{const res=mode==="up"?await sb.auth.signUp({email:toEmail(u),password:pw,options:{data:{usuario:u.trim()}}}):await sb.auth.signInWithPassword({email:toEmail(u),password:pw});
+    if(res.error){const m=res.error.message||"";er.textContent=/invalid login/i.test(m)?"Usuário ou senha errados.":/already registered|already exists/i.test(m)?"Esse usuário já existe. Toque em Entrar.":/password/i.test(m)?"A senha precisa ter pelo menos 6 caracteres.":/fetch|network/i.test(m)?"Sem internet. Tente de novo.":"Não deu certo: "+m}
+    else if(mode==="up"&&!res.data.session){er.textContent="Conta criada. Agora toque em Entrar."}}
+   catch(x){er.textContent="Sem internet. Tente de novo."}finally{b.disabled=false;sw()}}}
+ a.hidden=!on;document.body.classList.toggle("authon",on)}
+async function onSession(s){if(s&&s.user){const nu=s.user.id;uname=(s.user.user_metadata&&s.user.user_metadata.usuario)||s.user.email.split("@")[0];showAuth(false);if(nu!==uid){uid=nu;ready2=false;setSync("Carregando seu progresso…");await pull()}}
+ else{uid=null;ready2=false;showAuth(true)}}
+if(sb){sb.auth.getSession().then(({data})=>{if(!data.session&&!navigator.onLine){setSync("Sem internet: salvo neste aparelho.");return}onSession(data.session)}).catch(()=>{});
+ sb.auth.onAuthStateChange((ev,s)=>{if(ev==="SIGNED_IN"||ev==="SIGNED_OUT")setTimeout(()=>onSession(s),0)});
+ window.addEventListener("online",()=>{if(uid&&!ready2)pull();else cloudSave()});
+ document.addEventListener("click",async e=>{if(!e.target.closest("[data-logout]"))return;await sb.auth.signOut();try{localStorage.removeItem(K)}catch(x){}location.reload()})}
+setCur();if(/^#semana-\d+$/.test(location.hash))keepPos=true;go();showTab(tab);wkIntoView();
 }
 </script>
 <style>
+/* ===== Revisão, aviso e login ===== */
+.rev{margin:12px 0 4px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:16px 14px 14px;box-shadow:0 2px 0 var(--line)}
+.rvh{display:flex;justify-content:space-between;align-items:center;gap:10px}.rvh small{display:block;color:var(--mut);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}.rvh b{font-size:1.02rem}
+.rvc{flex:none;display:grid;place-items:center;min-width:34px;height:34px;border-radius:12px;background:var(--org,#f2661c);color:#fff;font-weight:800}.rvc.ok{background:#0fb39a}
+.rvt{margin:8px 0 10px;color:var(--mut);font-weight:600}
+.rvm{background:light-dark(#fff6ec,#2a1a10);border-radius:16px;padding:12px 14px;margin-bottom:10px}.rvm small{color:var(--org,#f2661c);font-weight:800}.rvm p{margin:6px 0 8px;font-family:Literata,Georgia,serif;font-size:1.05rem;line-height:1.5}.rvm .rvhid{font-family:inherit;font-size:.95rem;color:var(--mut)}
+.rvl{margin:0 0 12px;padding-left:20px;line-height:1.5}.rvp{margin:8px 0 2px;color:var(--mut)}
+.rva{display:flex;flex-wrap:wrap;gap:8px}.rva .btn{flex:1 1 auto;justify-content:center}.rvn{display:block;margin-top:8px;color:var(--mut)}
+.xlink{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--org,#f2661c);cursor:pointer;text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#141733;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.3);transition:.25s;z-index:80;max-width:90vw;text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}
+.auth{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:light-dark(#fbf4ea,#0b0f24);overflow:auto}.auth[hidden]{display:none}
+body.authon{overflow:hidden}
+.authc{width:100%;max-width:380px;background:var(--card);border:1.5px solid var(--line);border-radius:26px;padding:26px 22px;box-shadow:0 20px 50px -20px rgba(30,40,120,.35);display:flex;flex-direction:column;gap:12px;text-align:left}
+.authi{width:84px;height:84px;margin:0 auto;border-radius:24px}.authi svg{width:100%;height:100%}
+.authc h2{margin:0;text-align:center;font-size:1.6rem}.authp{margin:0 0 4px;text-align:center;color:var(--mut)}
+.authc label[hidden]{display:none}.authc label{display:flex;flex-direction:column;gap:6px;font-weight:700}.authc input{font:inherit;font-size:16px;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:light-dark(#fff,#0e1330);color:var(--ink)}
+.authc input:focus{outline:3px solid color-mix(in srgb,var(--org,#f2661c) 40%,transparent);border-color:var(--org,#f2661c)}
+.authc .btn.pri{justify-content:center;padding:14px;font-size:1.05rem}.authc .xlink{align-self:center}.authe{min-height:1.2em;color:#d6336c;font-weight:700}
+
 /* ===== Visual moderno: profundidade, vidro e ícones 3D ===== */
 :root{--bg:light-dark(#f2f4ff,#090d22);--card:light-dark(#ffffff,#141a38);--line:light-dark(#e4e8fb,#232a52);--ink:light-dark(#141733,#eef0ff);--mut:light-dark(#5b6188,#a3abd0);
  --sh:0 1px 2px rgba(20,30,90,.06),0 14px 34px -14px rgba(30,40,120,.28);--sh2:0 2px 4px rgba(20,30,90,.08),0 26px 50px -18px rgba(30,40,140,.4);--sky:#3b4bff;--sky2:#5b6cff}
