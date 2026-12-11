@@ -609,7 +609,7 @@ function renderVoz(){const b=document.getElementById("voz");if(!b)return;
 function drawVoz(){const b=document.getElementById("voz");if(!b)return;const rec=!!vRec,play=!!vAud;
  b.innerHTML=`<div class="vzh">${UI("mic")}<div><b>Minha voz</b><small>${rec?"Gravando… leia o versículo e toque em Parar.":vHas?"Sua gravação de "+esc(W[wi].mem)+" está salva.":"Grave você lendo "+esc(W[wi].mem)+" para ouvir repetindo."}</small></div></div>
  <div class="vzb">${rec?`<button class="vz rec" data-vz="stop">■ Parar gravação <span id="vzt">0:00</span></button>`:
- (vHas?`<button class="vz play" data-vz="${play?"pause":"play"}">${play?"■ Parar":"▶ Ouvir repetindo"}</button><button class="vz" data-vz="rec">● Gravar de novo</button><button class="vz del" data-vz="del">Apagar</button>`:`<button class="vz rec0" data-vz="rec">● Gravar minha voz</button>`)}</div>${vMsg?`<p class="vzm">${esc(vMsg)}</p>`:""}`}
+ (vHas?`<button class="vz play" data-vz="${play?"pause":"play"}">${play?"■ Parar":"▶ Ouvir repetindo"}</button><button class="vz" data-vz="rec">● Gravar de novo</button><button class="vz del" data-vz="del">Apagar</button>`:`<button class="vz rec0" data-vz="rec">● Gravar minha voz</button>`)}</div>${vHas&&vUrl&&!rec?`<audio class="vza" controls loop playsinline preload="auto" src="${vUrl}"></audio><p class="vzm">Se o botão acima não tocar, use este player.</p>`:""}${vMsg?`<p class="vzm">${esc(vMsg)}</p>`:""}<small class="vzv">versão 4c</small>`}
 async function vStart(){vMsg="";vStopPlay();
  if(!navigator.mediaDevices||!window.MediaRecorder){vMsg="Este navegador não deixa gravar. Abra pelo app instalado (link do GitHub) no celular.";drawVoz();return}
  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});vChunks=[];vRec=new MediaRecorder(s);
@@ -1013,6 +1013,7 @@ body{background:var(--bg);background-image:none}
 @keyframes vzp{50%{box-shadow:0 0 0 6px rgba(255,255,255,.25)}}
 .vz.del{border-color:transparent;opacity:.85}
 .vzm{margin:8px 0 0;font-size:14px}
+.vza{width:100%;margin-top:10px;height:44px}.vzv{display:block;margin-top:8px;opacity:.7;font-size:11px}
 /* trilha do dia */
 .trail{margin:16px 0 4px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:16px 14px 8px;box-shadow:0 2px 0 var(--line)}
 .trh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px}
