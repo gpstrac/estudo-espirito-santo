@@ -400,7 +400,7 @@ function renderMain(){const w=W[wi],l=LV[w.l];document.documentElement.style.set
  document.getElementById("verses").innerHTML=w.v.map((v,i)=>`<article class="v" style="--vc:${l[1]}"><div class="r"><span class="ic3 sm" style="--ic:${l[1]}">${UI("book")}</span>${esc(v[0])}${S.own[v[0]]?' <span class="note">· sua Bíblia</span>':""}</div><p>${esc(txt(wi,v[0]))}</p><div class="edit" id="ed${i}" hidden><textarea aria-label="Texto da sua Bíblia para ${esc(v[0])}">${esc(txt(wi,v[0]))}</textarea><div class="acts"><button class="btn pri" data-sv="${i}">Salvar</button><button class="btn" data-rs="${i}">Voltar ao texto de estudo</button></div></div><div class="acts"><button class="btn say" data-say="v${i}">${UI("mic")}Ouvir</button><a class="btn" href="${link(v[2])}" target="_blank" rel="noopener">${UI("ext")}Capítulo inteiro</a><button class="btn" data-ed="${i}">${UI("pen")}Usar minha Bíblia</button></div></article>`).join("");
  document.getElementById("voices").innerHTML=w.vo.map(o=>`<article class="vc" style="--tc:${TC(o[0]+" "+o[1])}"><span class="ic3" style="--ic:var(--tc)">${UI(/rejeitada/i.test(o[1])?"help":"chat")}</span><span class="who">${esc(o[1])}</span><h3>${esc(o[0])}</h3><p>${esc(o[2])}</p></article>`).join("");
  document.getElementById("idea").innerHTML=`<b>${esc(w.idea[0])}</b>${esc(w.idea[1])}`;
- renderMem();renderTop();renderCad();renderHome()}
+ renderMem();renderTop();renderCad();renderHome();renderVoz()}
 const words=s=>s.split(/\s+/).filter(Boolean);
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean);
 function renderMem(){const t=memText(wi),ws=words(t),st=document.getElementById("stage"),ct=document.getElementById("ctl");
@@ -595,6 +595,34 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-step],[dat
  else if(t.dataset.stepnext){S.st[sk(cur)]=true;if(cur===TR.length-1||nextStep()<0){cur=-1;renderBar();finishLesson(wi,di);return}save();renderTrail();goStep(nextStep())}
  else if(t.dataset.tabGo==="inicio"){cur=-1;renderBar()}});
 
+/* ===== Minha voz: gravar o versículo e ouvir repetindo ===== */
+const VDB=()=>new Promise((ok,no)=>{const r=indexedDB.open("estudo-es-voz",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function vGet(k){const d=await VDB();return new Promise(ok=>{const q=d.transaction("a").objectStore("a").get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}
+async function vPut(k,v){const d=await VDB();return new Promise(ok=>{const t=d.transaction("a","readwrite");v?t.objectStore("a").put(v,k):t.objectStore("a").delete(k);t.oncomplete=()=>ok()})}
+let vRec=null,vChunks=[],vAud=null,vUrl=null,vHas=false,vWk=-1,vT0=0,vTim=null,vMsg="";
+const vKey=()=>"sem-"+wi;
+document.getElementById("stage").insertAdjacentHTML("beforebegin",`<div class="voz" id="voz" aria-live="polite"></div>`);
+function vStopPlay(){if(vAud){vAud.pause();vAud=null}}
+function renderVoz(){const b=document.getElementById("voz");if(!b)return;
+ if(vWk!==wi){vWk=wi;vStopPlay();vHas=false;vMsg="";vGet(vKey()).then(x=>{vHas=!!x;drawVoz()}).catch(()=>drawVoz())}
+ drawVoz()}
+function drawVoz(){const b=document.getElementById("voz");if(!b)return;const rec=!!vRec,play=!!vAud;
+ b.innerHTML=`<div class="vzh">${UI("mic")}<div><b>Minha voz</b><small>${rec?"Gravando… leia o versículo e toque em Parar.":vHas?"Sua gravação de "+esc(W[wi].mem)+" está salva.":"Grave você lendo "+esc(W[wi].mem)+" para ouvir repetindo."}</small></div></div>
+ <div class="vzb">${rec?`<button class="vz rec" data-vz="stop">■ Parar gravação <span id="vzt">0:00</span></button>`:
+ (vHas?`<button class="vz play" data-vz="${play?"pause":"play"}">${play?"■ Parar":"▶ Ouvir repetindo"}</button><button class="vz" data-vz="rec">● Gravar de novo</button><button class="vz del" data-vz="del">Apagar</button>`:`<button class="vz rec0" data-vz="rec">● Gravar minha voz</button>`)}</div>${vMsg?`<p class="vzm">${esc(vMsg)}</p>`:""}`}
+async function vStart(){vMsg="";vStopPlay();
+ if(!navigator.mediaDevices||!window.MediaRecorder){vMsg="Este navegador não deixa gravar. Abra pelo app instalado (link do GitHub) no celular.";drawVoz();return}
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true});vChunks=[];vRec=new MediaRecorder(s);
+  vRec.ondataavailable=e=>{if(e.data.size)vChunks.push(e.data)};
+  vRec.onstop=async()=>{s.getTracks().forEach(t=>t.stop());clearInterval(vTim);const bl=new Blob(vChunks,{type:vRec.mimeType||"audio/webm"});vRec=null;
+   if(bl.size>0){await vPut(vKey(),bl);vHas=true;vMsg="Gravação salva neste aparelho."}drawVoz()};
+  vRec.start();vT0=Date.now();drawVoz();vTim=setInterval(()=>{const e=document.getElementById("vzt");if(e){const s2=Math.floor((Date.now()-vT0)/1000);e.textContent=Math.floor(s2/60)+":"+String(s2%60).padStart(2,"0")}},500)}
+ catch(e){vRec=null;vMsg="Não consegui usar o microfone. Permita o microfone para este site e tente de novo.";drawVoz()}}
+async function vPlay(){const bl=await vGet(vKey());if(!bl){vHas=false;drawVoz();return}hush();if(vUrl)URL.revokeObjectURL(vUrl);vUrl=URL.createObjectURL(bl);
+ vAud=new Audio(vUrl);vAud.onended=()=>{if(vAud)setTimeout(()=>{if(vAud){vAud.currentTime=0;vAud.play().catch(()=>{})}},1200)};vAud.play().catch(()=>{vAud=null;drawVoz()});drawVoz()}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-vz]");if(!t)return;const a=t.dataset.vz;
+ if(a==="rec")vStart();else if(a==="stop"){if(vRec)vRec.stop()}else if(a==="play")vPlay();else if(a==="pause"){vStopPlay();drawVoz()}
+ else if(a==="del"){vStopPlay();vPut(vKey(),null).then(()=>{vHas=false;vMsg="Gravação apagada.";drawVoz()})}});
 const TK="estudo-es-aba2";let tab="inicio";try{tab=sessionStorage.getItem(TK)||"inicio"}catch(e){}
 const phone=matchMedia("(max-width:820px)");
 function showTab(n,top){if(n==="inicio"&&!keepPos){const a=wi,b=di;setCur();if(a!==wi||b!==di)renderMain()}keepPos=false;tab=n;document.body.dataset.pg=n;try{sessionStorage.setItem(TK,n)}catch(e){}
@@ -975,6 +1003,16 @@ body{background:var(--bg);background-image:none}
  .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
  .tab[aria-current=page]{color:#fff;background:var(--org);box-shadow:0 4px 0 #b8460c,0 10px 18px -8px var(--org)}
 }
+/* minha voz */
+.voz{margin:16px 0 4px;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff}
+.vzh{display:flex;gap:12px;align-items:center}.vzh .i{width:26px;height:26px;flex:none}.vzh b{display:block;font-size:17px}.vzh small{display:block;font-size:14px;opacity:.95;line-height:1.35}
+.vzb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.vz{min-height:48px;padding:0 16px;border-radius:14px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;font-weight:800;font-size:15px}
+.vz.play,.vz.rec0{background:#fff;color:#e2431f;border-color:#fff;box-shadow:0 4px 0 #ffb8a3;flex:1}
+.vz.rec{background:#b3121f;border-color:#b3121f;flex:1;animation:vzp 1.2s ease-in-out infinite}
+@keyframes vzp{50%{box-shadow:0 0 0 6px rgba(255,255,255,.25)}}
+.vz.del{border-color:transparent;opacity:.85}
+.vzm{margin:8px 0 0;font-size:14px}
 /* trilha do dia */
 .trail{margin:16px 0 4px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:16px 14px 8px;box-shadow:0 2px 0 var(--line)}
 .trh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px}
