@@ -1,5 +1,5 @@
 // Guarda o app no aparelho para abrir sem internet.
-const CACHE = "estudo-es-v5";
+const CACHE = "estudo-es-v6";
 const FILES = ["./", "index.html", "fonts.css", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
   "fonts/Literata-7bd786.woff2", "fonts/PlusJakartaSans-fdb05b.woff2", "fonts/Oswald-latin.woff2",

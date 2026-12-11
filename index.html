@@ -400,7 +400,7 @@ function renderMain(){const w=W[wi],l=LV[w.l];document.documentElement.style.set
  document.getElementById("verses").innerHTML=w.v.map((v,i)=>`<article class="v" style="--vc:${l[1]}"><div class="r"><span class="ic3 sm" style="--ic:${l[1]}">${UI("book")}</span>${esc(v[0])}${S.own[v[0]]?' <span class="note">· sua Bíblia</span>':""}</div><p>${esc(txt(wi,v[0]))}</p><div class="edit" id="ed${i}" hidden><textarea aria-label="Texto da sua Bíblia para ${esc(v[0])}">${esc(txt(wi,v[0]))}</textarea><div class="acts"><button class="btn pri" data-sv="${i}">Salvar</button><button class="btn" data-rs="${i}">Voltar ao texto de estudo</button></div></div><div class="acts"><button class="btn say" data-say="v${i}">${UI("mic")}Ouvir</button><a class="btn" href="${link(v[2])}" target="_blank" rel="noopener">${UI("ext")}Capítulo inteiro</a><button class="btn" data-ed="${i}">${UI("pen")}Usar minha Bíblia</button></div></article>`).join("");
  document.getElementById("voices").innerHTML=w.vo.map(o=>`<article class="vc" style="--tc:${TC(o[0]+" "+o[1])}"><span class="ic3" style="--ic:var(--tc)">${UI(/rejeitada/i.test(o[1])?"help":"chat")}</span><span class="who">${esc(o[1])}</span><h3>${esc(o[0])}</h3><p>${esc(o[2])}</p></article>`).join("");
  document.getElementById("idea").innerHTML=`<b>${esc(w.idea[0])}</b>${esc(w.idea[1])}`;
- renderMem();renderTop();renderCad();renderHome();renderVoz()}
+ renderMem();renderTop();renderCad();renderHome();renderVoz();renderDec()}
 const words=s=>s.split(/\s+/).filter(Boolean);
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean);
 function renderMem(){const t=memText(wi),ws=words(t),st=document.getElementById("stage"),ct=document.getElementById("ctl");
@@ -609,7 +609,7 @@ function renderVoz(){const b=document.getElementById("voz");if(!b)return;
 function drawVoz(){const b=document.getElementById("voz");if(!b)return;const rec=!!vRec,play=!!vAud;
  b.innerHTML=`<div class="vzh">${UI("mic")}<div><b>Minha voz</b><small>${rec?"Gravando… leia o versículo e toque em Parar.":vHas?"Sua gravação de "+esc(W[wi].mem)+" está salva.":"Grave você lendo "+esc(W[wi].mem)+" para ouvir repetindo."}</small></div></div>
  <div class="vzb">${rec?`<button class="vz rec" data-vz="stop">■ Parar gravação <span id="vzt">0:00</span></button>`:
- (vHas?`<button class="vz play" data-vz="${play?"pause":"play"}">${play?"■ Parar":"▶ Ouvir repetindo"}</button><button class="vz" data-vz="rec">● Gravar de novo</button><button class="vz del" data-vz="del">Apagar</button>`:`<button class="vz rec0" data-vz="rec">● Gravar minha voz</button>`)}</div>${vHas&&vUrl&&!rec?`<audio class="vza" controls loop playsinline preload="auto" src="${vUrl}"></audio><p class="vzm">Se o botão acima não tocar, use este player.</p>`:""}${vMsg?`<p class="vzm">${esc(vMsg)}</p>`:""}<small class="vzv">versão 4c</small>`}
+ (vHas?`<button class="vz play" data-vz="${play?"pause":"play"}">${play?"■ Parar":"▶ Ouvir repetindo"}</button><button class="vz" data-vz="rec">● Gravar de novo</button><button class="vz del" data-vz="del">Apagar</button>`:`<button class="vz rec0" data-vz="rec">● Gravar minha voz</button>`)}</div>${vHas&&vUrl&&!rec?`<audio class="vza" controls loop playsinline preload="auto" src="${vUrl}"></audio><p class="vzm">Se o botão acima não tocar, use este player.</p>`:""}${vMsg?`<p class="vzm">${esc(vMsg)}</p>`:""}<small class="vzv">versão 5</small>`}
 async function vStart(){vMsg="";vStopPlay();
  if(!navigator.mediaDevices||!window.MediaRecorder){vMsg="Este navegador não deixa gravar. Abra pelo app instalado (link do GitHub) no celular.";drawVoz();return}
  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});vChunks=[];vRec=new MediaRecorder(s);
@@ -623,6 +623,33 @@ function vPlay(){if(!vUrl){vHas=false;drawVoz();return}hush();vMsg="";
 document.addEventListener("click",e=>{const t=e.target.closest("[data-vz]");if(!t)return;const a=t.dataset.vz;
  if(a==="rec")vStart();else if(a==="stop"){if(vRec)vRec.stop()}else if(a==="play")vPlay();else if(a==="pause"){vStopPlay();drawVoz()}
  else if(a==="del"){vStopPlay();vPut(vKey(),null).then(()=>{vHas=false;vMsg="Gravação apagada.";drawVoz()})}});
+/* ===== Decorar por partes + lembretes no calendário ===== */
+const TIPS=[["Entenda antes","Leia o versículo 3 vezes e diga com suas palavras o que ele quer dizer. O que faz sentido fica mais fácil de guardar."],["Uma parte de cada vez","Não tente o versículo inteiro. Aprenda a 1ª parte, depois junte a 2ª, e assim por diante. É o treino \"Por partes\" logo abaixo."],["Leia, cubra e fale","Ler de novo cansa e engana. Cubra o texto e diga de cor: o esforço de lembrar é o que grava."],["Fale em voz alta e ande","Falar em voz alta e se mexer ajuda. Repita andando pela casa."],["Escreva à mão","Escrever o versículo no papel, uma vez de manhã e uma à noite, fixa mais do que só ler."],["Várias vezes por dia, pouco tempo","5 vezes ao dia por 1 minuto vale mais do que 20 minutos de uma vez. Por isso o app cria lembretes no seu calendário."],["Durma sobre ele","Repita antes de dormir e tente de novo ao acordar: o sono ajuda a guardar."],["Revise por semanas","Depois de decorar, revise amanhã, em 3 dias, 7, 14... É o que a tela Início já faz na revisão."]];
+let dcL=1,dcShow=true,dcWk=-1,dcTips=false;
+const dcParts=t=>{const w=t.replace(/\s+/g," ").trim().split(" ").filter(Boolean),o=[];let c=[];for(const x of w){c.push(x);if(c.length>=3&&/[,;:.!?—–]$/.test(x)||c.length>=7){o.push(c.join(" "));c=[]}}if(c.length){if(o.length&&c.length<3)o[o.length-1]+=" "+c.join(" ");else o.push(c.join(" "))}return o};
+document.getElementById("voz").insertAdjacentHTML("beforebegin",`<div class="dec" id="dec"></div>`);
+function renderDec(){const b=document.getElementById("dec");if(!b)return;if(dcWk!==wi){dcWk=wi;dcL=1;dcShow=true}
+ const P=dcParts(memText(wi)),n=P.length,done=dcL>n;
+ const view=P.slice(0,Math.min(dcL,n)).map((x,i)=>{const last=i===dcL-1;return dcShow||!last?`<span class="dp${last?" nw":""}">${esc(x)}</span>`:`<span class="dp hid">${esc(x.replace(/[^\s]/g,"•"))}</span>`}).join(" ");
+ b.innerHTML=`<div class="dch"><b>Decorar por partes</b><small>${esc(W[wi].mem)} · parte ${Math.min(dcL,n)} de ${n}</small></div>
+ <div class="dcbar"><i style="width:${Math.round(Math.min(dcL-1,n)/n*100)}%"></i></div>
+ ${done?`<p class="dcm">Parabéns! Agora diga o versículo inteiro de cor, sem olhar. Depois marque abaixo como decorado.</p>`:`<p class="dcm">${dcShow?"1. Leia essas partes em voz alta 2 vezes. Depois toque em \"Esconder\".":"2. Diga de cor (principalmente a última parte). Toque em \"Mostrar\" para conferir."}</p>`}
+ <div class="dcv">${done?"Agora sem olhar.":view}</div>
+ <div class="dcb">${done?`<button class="vz" data-dc="reset">Treinar de novo</button>`:`<button class="vz" data-dc="toggle">${dcShow?"Esconder":"Mostrar"}</button><button class="vz play" data-dc="ok">${dcL>=n?"Sei! Finalizar":"Sei, próxima parte"}</button>${dcL>1?`<button class="vz" data-dc="back">Voltar uma parte</button>`:""}`}</div>
+ <details class="dct" ${dcTips?"open":""}><summary data-dc="tips">Como decorar de verdade (dicas)</summary><ol>${TIPS.map(t=>`<li><b>${esc(t[0])}.</b> ${esc(t[1])}</li>`).join("")}</ol></details>
+ <div class="dcr"><b>Lembretes no celular</b><p>Baixe lembretes que tocam <b>5 vezes por dia</b> (8h, 12h, 16h, 20h e 21h30) pelos próximos 14 dias, com o versículo na própria notificação do calendário. Funciona com o app fechado.</p><button class="vz play" data-dc="ics">Baixar lembretes de ${esc(W[wi].mem)}</button><small>Abra o arquivo baixado e escolha "Adicionar ao calendário".</small></div>`}
+const icsEsc=s=>String(s).replace(/\\/g,"\\\\").replace(/;/g,"\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+const icsFold=l=>{const e=new TextEncoder(),d=new TextDecoder();let o=[],cur="";for(const ch of l){if(e.encode(cur+ch).length>73){o.push(cur);cur=" "+ch}else cur+=ch}o.push(cur);return o.join("\r\n")};
+function makeIcs(){const ref=W[wi].mem,tx=memText(wi),now=new Date(),p=n=>String(n).padStart(2,"0"),d0=now.getFullYear()+p(now.getMonth()+1)+p(now.getDate()),stamp=now.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+ const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Estudo Espirito Santo//PT","CALSCALE:GREGORIAN"];
+ [["0800"],["1200"],["1600"],["2000"],["2130"]].forEach((h,i)=>{L.push("BEGIN:VEVENT","UID:decorar-"+wi+"-"+i+"-"+d0+"@estudo-es","DTSTAMP:"+stamp,"DTSTART:"+d0+"T"+h[0]+"00","DTEND:"+d0+"T"+String(parseInt(h[0],10)+5).padStart(4,"0")+"00",
+  "RRULE:FREQ=DAILY;COUNT=14","SUMMARY:"+icsEsc("Decorar "+ref),"DESCRIPTION:"+icsEsc(tx+"\n\nDiga de cor, sem olhar. Depois confira."),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc("Decorar "+ref+": "+tx),"TRIGGER:PT0M","END:VALARM","END:VEVENT")});
+ L.push("END:VCALENDAR");return L.map(icsFold).join("\r\n")+"\r\n"}
+function dlIcs(){let s=makeIcs();const bl=new Blob([s],{type:"text/calendar;charset=utf-8"}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="lembretes-decorar.ics";document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000)}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-dc]");if(!t)return;const a=t.dataset.dc,n=dcParts(memText(wi)).length;
+ if(a==="tips"){setTimeout(()=>{dcTips=t.parentElement.open},0);return}
+ if(a==="toggle")dcShow=!dcShow;else if(a==="ok"){dcL++;dcShow=true}else if(a==="back"){dcL=Math.max(1,dcL-1);dcShow=true}else if(a==="reset"){dcL=1;dcShow=true}else if(a==="ics"){dlIcs();return}
+ renderDec()});
 const TK="estudo-es-aba2";let tab="inicio";try{tab=sessionStorage.getItem(TK)||"inicio"}catch(e){}
 const phone=matchMedia("(max-width:820px)");
 function showTab(n,top){if(n==="inicio"&&!keepPos){const a=wi,b=di;setCur();if(a!==wi||b!==di)renderMain()}keepPos=false;tab=n;document.body.dataset.pg=n;try{sessionStorage.setItem(TK,n)}catch(e){}
@@ -1014,6 +1041,18 @@ body{background:var(--bg);background-image:none}
 .vz.del{border-color:transparent;opacity:.85}
 .vzm{margin:8px 0 0;font-size:14px}
 .vza{width:100%;margin-top:10px;height:44px}.vzv{display:block;margin-top:8px;opacity:.7;font-size:11px}
+/* decorar por partes */
+.dec{margin:16px 0 4px;padding:16px;border-radius:22px;background:#fff;color:#1d1715;box-shadow:0 18px 30px -18px rgba(110,10,0,.55)}
+.dch b{display:block;font:700 22px var(--disp);text-transform:uppercase;color:#8e1d2c}.dch small{color:#6b6058;font-weight:700}
+.dcbar{height:6px;border-radius:6px;background:#eee3d6;margin:8px 0 10px;overflow:hidden}.dcbar i{display:block;height:100%;background:linear-gradient(90deg,#ffc53d,#f2661c);transition:width .3s}
+.dcm{margin:0 0 8px;font-size:15px;color:#4b3f38}
+.dcv{font:600 21px/1.5 Literata,serif;padding:12px 14px;border-radius:14px;background:#fbf4ea;min-height:70px}
+.dcv .dp{margin-right:4px}.dcv .dp.nw{background:#ffe3cf;border-radius:6px;padding:0 3px}.dcv .dp.hid{letter-spacing:.12em;background:#ffe3cf;border-radius:6px;padding:0 3px;color:#c9602b}
+.dcb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.dcb .vz{flex:1 1 140px}
+.dec .vz{color:#8e1d2c;border-color:#8e1d2c}.dec .vz.play{background:#f2661c;color:#fff;border-color:#f2661c;box-shadow:0 4px 0 #b8460c}
+.dct{margin-top:14px;border-top:1px dashed #e3d6c6;padding-top:10px}.dct summary{font-weight:800;color:#8e1d2c;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.dct ol{margin:6px 0 0;padding-left:20px;font-size:15px}.dct li{margin:6px 0}
+.dcr{margin-top:14px;border-top:1px dashed #e3d6c6;padding-top:12px}.dcr b{font:700 18px var(--disp);text-transform:uppercase}.dcr p{margin:6px 0 10px;font-size:15px}.dcr small{display:block;margin-top:8px;color:#6b6058}
 /* trilha do dia */
 .trail{margin:16px 0 4px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:16px 14px 8px;box-shadow:0 2px 0 var(--line)}
 .trh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px}
