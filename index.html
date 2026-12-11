@@ -597,14 +597,14 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-step],[dat
 
 /* ===== Minha voz: gravar o versículo e ouvir repetindo ===== */
 const VDB=()=>new Promise((ok,no)=>{const r=indexedDB.open("estudo-es-voz",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-async function vGet(k){const d=await VDB();return new Promise(ok=>{const q=d.transaction("a").objectStore("a").get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}
-async function vPut(k,v){const d=await VDB();return new Promise(ok=>{const t=d.transaction("a","readwrite");v?t.objectStore("a").put(v,k):t.objectStore("a").delete(k);t.oncomplete=()=>ok()})}
+async function vGet(k){const d=await VDB();return new Promise(ok=>{const q=d.transaction("a").objectStore("a").get(k);q.onsuccess=()=>{const r=q.result;ok(!r?null:r.b?new Blob([r.b],{type:r.t||"audio/mp4"}):r)};q.onerror=()=>ok(null)})}
+async function vPut(k,v){const d=await VDB();const val=v?{t:v.type,b:await v.arrayBuffer()}:null;return new Promise((ok,no)=>{const t=d.transaction("a","readwrite");val?t.objectStore("a").put(val,k):t.objectStore("a").delete(k);t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})}
 let vRec=null,vChunks=[],vAud=null,vUrl=null,vHas=false,vWk=-1,vT0=0,vTim=null,vMsg="";
 const vKey=()=>"sem-"+wi;
 document.getElementById("stage").insertAdjacentHTML("beforebegin",`<div class="voz" id="voz" aria-live="polite"></div>`);
 function vStopPlay(){if(vAud){vAud.pause();vAud=null}}
 function renderVoz(){const b=document.getElementById("voz");if(!b)return;
- if(vWk!==wi){vWk=wi;vStopPlay();vHas=false;vMsg="";vGet(vKey()).then(x=>{vHas=!!x;drawVoz()}).catch(()=>drawVoz())}
+ if(vWk!==wi){vWk=wi;vStopPlay();vHas=false;vMsg="";if(vUrl){URL.revokeObjectURL(vUrl);vUrl=null}const k0=vKey();vGet(k0).then(x=>{if(k0!==vKey())return;vHas=!!x;if(x)vUrl=URL.createObjectURL(x);drawVoz()}).catch(()=>drawVoz())}
  drawVoz()}
 function drawVoz(){const b=document.getElementById("voz");if(!b)return;const rec=!!vRec,play=!!vAud;
  b.innerHTML=`<div class="vzh">${UI("mic")}<div><b>Minha voz</b><small>${rec?"Gravando… leia o versículo e toque em Parar.":vHas?"Sua gravação de "+esc(W[wi].mem)+" está salva.":"Grave você lendo "+esc(W[wi].mem)+" para ouvir repetindo."}</small></div></div>
@@ -615,11 +615,11 @@ async function vStart(){vMsg="";vStopPlay();
  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});vChunks=[];vRec=new MediaRecorder(s);
   vRec.ondataavailable=e=>{if(e.data.size)vChunks.push(e.data)};
   vRec.onstop=async()=>{s.getTracks().forEach(t=>t.stop());clearInterval(vTim);const bl=new Blob(vChunks,{type:vRec.mimeType||"audio/webm"});vRec=null;
-   if(bl.size>0){await vPut(vKey(),bl);vHas=true;vMsg="Gravação salva neste aparelho."}drawVoz()};
+   if(bl.size>0){if(vUrl)URL.revokeObjectURL(vUrl);vUrl=URL.createObjectURL(bl);vHas=true;vMsg="Pronto! Toque em Ouvir repetindo.";try{await vPut(vKey(),bl)}catch(e){vMsg="Gravei, mas não consegui guardar no aparelho: ouça agora; ao fechar o app ela some."}}else vMsg="A gravação ficou vazia. Tente de novo, falando perto do celular.";drawVoz()};
   vRec.start();vT0=Date.now();drawVoz();vTim=setInterval(()=>{const e=document.getElementById("vzt");if(e){const s2=Math.floor((Date.now()-vT0)/1000);e.textContent=Math.floor(s2/60)+":"+String(s2%60).padStart(2,"0")}},500)}
  catch(e){vRec=null;vMsg="Não consegui usar o microfone. Permita o microfone para este site e tente de novo.";drawVoz()}}
-async function vPlay(){const bl=await vGet(vKey());if(!bl){vHas=false;drawVoz();return}hush();if(vUrl)URL.revokeObjectURL(vUrl);vUrl=URL.createObjectURL(bl);
- vAud=new Audio(vUrl);vAud.onended=()=>{if(vAud)setTimeout(()=>{if(vAud){vAud.currentTime=0;vAud.play().catch(()=>{})}},1200)};vAud.play().catch(()=>{vAud=null;drawVoz()});drawVoz()}
+function vPlay(){if(!vUrl){vHas=false;drawVoz();return}hush();vMsg="";
+ const a=new Audio(vUrl);a.setAttribute("playsinline","");vAud=a;a.onended=()=>{if(vAud===a)setTimeout(()=>{if(vAud===a){a.currentTime=0;a.play().catch(()=>{})}},1200)};a.play().catch(e=>{if(vAud===a)vAud=null;vMsg="O celular não deixou tocar. Confira se não está no silencioso e toque de novo.";drawVoz()});drawVoz()}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-vz]");if(!t)return;const a=t.dataset.vz;
  if(a==="rec")vStart();else if(a==="stop"){if(vRec)vRec.stop()}else if(a==="play")vPlay();else if(a==="pause"){vStopPlay();drawVoz()}
  else if(a==="del"){vStopPlay();vPut(vKey(),null).then(()=>{vHas=false;vMsg="Gravação apagada.";drawVoz()})}});
